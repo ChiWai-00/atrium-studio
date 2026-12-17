@@ -1,7 +1,7 @@
 {
   "id": "atrium-studio",
   "name": "Atrium Studio",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.5.0",
   "description": "A customizable workbench homepage with an image or video hero, status portals, and an organized bookshelf.",
   "author": "池外 ChiWai",

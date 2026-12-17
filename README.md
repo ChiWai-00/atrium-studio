@@ -1,456 +1,293 @@
-# Atrium Studio · 中庭
+# Atrium Studio
 
-## English
+English | [简体中文](README.zh-CN.md)
 
-**Atrium Studio** is a customizable workbench homepage plugin for Obsidian. It adds a hero banner that can display a still image or looping video, a row of status portals, a bookshelf browsing your top-level folders, a goal tracker, recent notes, and attachment maintenance tools.
+**Atrium Studio** is a customizable workbench homepage plugin for Obsidian. It adds a hero banner that can display a still image or a looping video, a row of status portals, a bookshelf for your top-level folders, a goal tracker, recent notes, and attachment maintenance tools.
 
-![Workbench preview](assets/截图2.png)
+The plugin interface is currently in Chinese; this guide explains each section and setting in English.
 
-### Features
+> Author: 池外 ChiWai · Version: 1.0.2 · Requires Obsidian desktop 1.5.0 or newer.
 
-- **Hero banner**: default gradient sky, or pick a local image / looping video with cropping. Light or dark title text.
-- **Status portals**: configurable shortcuts that list notes whose `状态` frontmatter property matches a status. Pick icon, label, and order from the settings tab.
-- **Bookshelf**: cards for top-level folders in your vault, with hidden folders customizable in settings.
-- **Goals, recent work, attachment maintenance**: built into the workbench; attachments are auto-named and filed by top-level folder and note.
-- **Accent color aware**: UI accents follow Obsidian's accent color from **Settings → Appearance**.
+![Atrium Studio home preview](assets/home-preview.png)
+
+## Features
+
+- **Hero banner**: a default gradient sky that can be replaced with a local image or looping video, with cropping. Light or dark title text can be chosen.
+- **Status portals**: configurable shortcuts that list notes whose `状态` (status) frontmatter property matches a given value. You can pick an icon, display name, and order in settings.
+- **Bookshelf**: cards for top-level folders in your vault. Click a card to browse its contents; system and hidden folders are skipped.
+- **Goals**: add, complete, reorder, and schedule goals directly on the homepage, with optional reminders.
+- **Recent work**: a list of recently modified notes.
+- **Attachment maintenance**: scan attachment usage, review and clean orphan or empty files, open the vault trash, and rehouse misplaced attachments.
+- **Automatic attachment naming**: pasted or dropped files are saved as `attachment root / top-level folder / note name / timestamp-label.ext`.
+- **New note types**: define homepage "New" cards with a name, optional template file, destination folder, and icon.
+- **Theme aware**: accent elements follow Obsidian's accent color from **Settings → Appearance → Accent color**.
 - **Local only**: no network requests, no telemetry, no ads.
 
-### Installation
+## Requirements
 
-**From the Community plugins directory (after listing is approved):**
+- Obsidian desktop **1.5.0** or newer (Windows, macOS, or Linux).
+- No other plugins or build tools are required.
+- Mobile is not supported.
+
+## Installation
+
+### From the Community plugins directory
 
 1. Open Obsidian **Settings → Third-party plugins**.
 2. Disable Restricted mode if prompted.
 3. Click **Browse**, search for **Atrium Studio**, and install it.
 4. Enable the plugin.
 
-**Manual installation:**
+### Manual installation
 
-1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release (or this repository root).
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release (or from this repository root).
 2. Create `<your vault>/.obsidian/plugins/atrium-studio/` and copy the three files into it.
 3. Restart Obsidian, then enable **Atrium Studio** in **Settings → Third-party plugins**.
 
-Requires Obsidian desktop 1.5.0 or newer. Mobile is not supported.
+The plugin folder name must be `atrium-studio`.
 
-### Usage
+## First launch
 
-1. Open the command palette and run **打开工作台** (Open workbench), or open `00-工作室/Home.md` in reading view. The plugin creates this note on first enable.
-2. Right-click the hero banner to change the background image or video.
-3. Open **Settings → Atrium Studio** to customize the title, status portals, hidden folders, note types, and paths.
-4. Paste an image into a normal note to archive it automatically under the attachment root.
+On first enable, Atrium Studio creates two files:
 
-For the full guide in Chinese, see the sections below.
+- `00-工作室/Home.md`, containing a single `atrium` code block.
+- `00-工作室/怎么用.md`, a short built-in guide.
 
----
+It also scans your vault for notes with a `状态` property to prepare the initial status portals. Nothing else is created automatically.
 
-**Atrium Studio** 是 Obsidian 里的一张工作台。上方是一面通栏，可以放静图或循环播放的视频，可以裁切，可以切换浅色或深色标题；下面依次是在办入口、书架、目标计划、最近工作与附件维护。它不是单独的软件，而是一个装进你现有库里的 Obsidian 插件。
+The default workbench folder is `00-工作室` and the default attachment root is `▷附件`. Both are only defaults and can be changed in **Settings → Atrium Studio → Paths**.
 
-名字取「中庭」的意思：先看见这一面光和画面，再走进自己的文件夹。
+![Default folders after first launch](assets/default-folders.png)
 
-> 作者：池外 ChiWai · 当前版本：1.0.1 · 适用于 Obsidian 桌面版 1.5.0 及以上。
+Auxiliary files such as `今日目标.md`, `怎么用.md`, and `附件清理报告.md` live in `00-工作室`, but the plugin hides them from Obsidian's file explorer while leaving the workbench folder clean. They are not deleted.
 
-## 许可与使用边界（请先读这一节）
+To open the workbench:
 
-Atrium Studio 采用 **PolyForm Noncommercial License 1.0.0**（许可全文见仓库里的 [`LICENSE`](LICENSE)）。
+- Run **打开工作台** (Open workbench) from the command palette (`Ctrl/Cmd + P`), or
+- Open `00-工作室/Home.md` and switch to **Reading view**. The code block only renders the workbench in Reading view.
 
-简单说：
+If the workbench note was not created automatically, copy `starter/Home.md` into your vault (or create a note with a ```` ```atrium ```` block) and open it in Reading view.
 
-- 可以**免费使用**：个人学习、记录、创作、折腾自己的库都可以。
-- 可以**修改和分享**：不满意哪块样式或功能，自己改，或者交给你的 AI 改；也可以把改好的副本分享给别人。
-- **禁止商业盈利**：不能出售本软件或它的修改版，不能收费分发，不能把它打包进收费产品或付费服务里拿来卖钱。
-- 再分发时请保留 `LICENSE` 文件以及源文件开头的版权与许可声明。
-- 本插件不会联网，也不收集任何遥测或统计信息。
+## Background
 
-这不是可以拿去卖钱的源码。修改它可以让它更适合你自己，但任何商业用途都不在许可范围内。
+The background applies only to the hero banner at the top of the workbench.
 
----
+1. **Right-click** the hero banner and choose **更换背景** (Change background).
+2. Pick a local image or video:
+   - Images: `png`, `jpeg/jpg`, `webp`, `gif`
+   - Videos: `mp4`, `webm`, `mov`
+3. Adjust the crop selection in the dialog.
+4. Click **使用这个区域** (Use this area).
+   - Images are cropped to the banner ratio and saved as a new `.jpg` file.
+   - Videos remember the crop position and fill the banner during playback.
+   - The new file is saved under `▷附件/00-工作室/Home/` and named with a `Home-Background-` prefix and timestamp.
+   - Previous `Home-Background-*` files in that folder are moved to Obsidian's trash.
+5. Clicking **取消** (Cancel) leaves the existing background and files unchanged.
 
-## 一、它长什么样
+The same context menu also offers **浅色文字** (Light text) and **深色文字** (Dark text), which only change title/date text color without replacing the background file.
 
-![工作台首页预览](assets/截图2.png)
+## Homepage sections
 
-- **通栏（Hero）**：默认是深色渐变天空，可以换成自己的静图或循环视频，支持裁切；日期与标题由插件实时生成。
-- **在办**：一排状态入口，统计并打开带对应「状态」属性的笔记。入口不写死，按你库里的状态自定义。
-- **书架**：把库根目录下已有的顶层文件夹排成卡片，点进去逐层浏览；系统目录和你隐藏的文件夹不会出现。
-- **目标计划**：写在首页上的待办目标，支持日期提醒与计划记录。
-- **最近工作**：最近改动过的笔记。
-- **附件维护**：统计附件占用、检查清理、回收站，以及「归位整理」。
-- **附件自动命名**：粘贴或拖入图片、PDF 等附件时，自动按「附件根 / 顶层文件夹 / 笔记名 / 时间戳-标签.扩展名」保存。
+### Status portals
 
-所有目录都按你的库来，不要求 `00`、`01` 这种编号，也不要求安装任何别的插件。
+Each portal shows a status name and a note count. Clicking it opens a list of notes whose frontmatter `状态` matches that value.
 
-## 二、安装前准备
+- The property is matched exactly after trimming leading and trailing whitespace.
+- Portals are read from notes in normal folders; notes inside system folders (`00-工作室`, the template folder, the attachment root) are excluded.
+- The initial portal list is generated once on first enable and then kept as your saved configuration.
 
-1. **Obsidian 桌面版 1.5.0 或以上**。Windows、macOS、Linux 桌面版均可；仅支持桌面端，移动端无法启用（插件用到了桌面端能力）。通过社区插件市场发布后，也可以在 **设置 → 第三方插件 → 浏览** 中搜索 **Atrium Studio** 一键安装。
-2. **一个 Obsidian 库（Vault）**。可以是全新的空库，也可以是已经在用的库。目录结构随意，用你自己的文件夹命名即可。
-3. **本仓库的这三个插件文件**：`main.js`、`styles.css`、`manifest.json`。
+### Bookshelf
 
-本仓库不包含任何个人数据：没有 `data.json`、`today-targets*.json`、个人笔记、背景图片，也没有预设的文件夹树。
+Top-level folders in your vault appear as cards. Clicking a card browses its contents level by level.
 
-## 三、安装步骤
+The following folders never appear in the bookshelf:
 
-### 1. 放进插件目录
+- `00-工作室` (the workbench's own folder)
+- The template folder (default `模板`)
+- The attachment root (default `▷附件`)
+- System folders such as `_导出`, `_模块导出`, and `_保留的共享附件`
+- Any folder whose name starts with `.` (for example `.obsidian` and `.trash`)
 
-在你自己的库里，找到或新建这个目录：
+Other top-level folders can be hidden in **Settings → Atrium Studio → 书架隐藏文件夹** (Bookshelf hidden folders).
 
-```
-<你的库>/.obsidian/plugins/atrium-studio/
-```
+### Goals
 
-把本仓库根目录的三个文件复制进去，最终目录应该长这样：
+Goals are stored in `00-工作室/今日目标.md` (readable mirror) and `.obsidian/plugins/atrium-studio/today-targets.json`. You can add, complete, reorder, or delete goals directly on the homepage. Optional system notifications and reminder sounds are configured in the plugin settings.
 
-```
-<你的库>/.obsidian/plugins/atrium-studio/
-├── main.js
-├── styles.css
-└── manifest.json
-```
+### Recent work
 
-> 插件目录名必须是 `atrium-studio`，不要放进别的插件目录名下。
+Lists recently modified regular notes.
 
-### 2. 在 Obsidian 里启用
+### Attachment maintenance
 
-1. 打开 Obsidian，进入你的库。
-2. 打开 **设置**（左下角齿轮）→ **第三方插件**。
-3. 如果「安全模式」还开着，先关闭它。
-4. 在已安装插件列表里找到 **Atrium Studio**，打开开关启用它。
+- **立即扫描** (Scan now): counts attachments, orphan attachments, blank files, and broken references, and updates usage statistics.
+- **检查清理** (Review and clean): opens a dialog with categories; orphan attachments, zero-byte files, and empty folders can be moved to the vault trash. Blank files and empty folders are never deleted automatically.
+- **回收站** (Trash): opens the vault's `.trash` folder in your system file manager.
+- **归位整理** (Rehouse): moves misplaced attachments back to the expected `attachment root / top-level folder / note name` location. Background files, Canvas references, shared attachments, and files with unclear ownership are skipped. Enable Obsidian's "Always update internal links" before using it.
 
-### 3. 第一次打开
+### Attachment naming rules
 
-第一次启用后，Atrium Studio 会自动做两件小事，仅此而已：
-
-- 在库里创建 `00-工作室/Home.md`（内容只有一个 `atrium` 代码块）和 `00-工作室/怎么用.md`。
-- 扫描库里笔记的「状态」属性，为「在办」入口准备一份初始列表。
-
-默认目录采用简洁的约定：工作台目录叫 `00-工作室`（`00-` 前缀让它在文件列表里排在靠前的位置），附件根目录叫 `▷附件`（`▷` 是文件夹名的一部分，看起来像一个附件图标）。这两个名字都只是默认值，可以在 **设置 → Atrium Studio → 路径** 里改成任何你喜欢的路径。
-
-![第一次启用后的默认目录](assets/截图1.png)
-
-工作台自己维护的辅助文件（`今日目标.md`、`怎么用.md`、`附件清理报告.md`）放在 `00-工作室` 里，但插件会自动把它们从左侧文件列表中隐藏，所以文件列表里只会看到 `00-工作室/Home.md`，目录看起来保持干净；它们仍然可以通过「目标计划」「怎么用」或附件扫描命令正常打开和编辑，不会被删除。
-
-它**不会**自动创建任何预设的编号目录、模板文件夹或附件文件夹。如果你的库是空的，就只有 `00-工作室` 这一个文件夹。
-
-打开工作台有两种方式：
-
-- 命令面板（`Ctrl/Cmd + P`）里运行 **「打开工作台」**。
-- 在文件列表里点开 `00-工作室/Home.md`，并切到 **阅读视图**（代码块只在阅读视图里渲染出工作台）。
-
-#### 没有自动生成工作台笔记？
-
-也可以手动把仓库里的 `starter/Home.md` 复制到你的库里（任意路径都行，然后在设置 → Atrium Studio → 路径 → 工作台笔记里改路径），或者自己新建一篇笔记，正文写：
-
-````markdown
-```atrium
-```
-````
-
-然后切到阅读视图即可。
-
-## 四、背景：如何更换，旧背景去哪了
-
-背景只作用于工作台的顶部通栏。所有更换都在通栏上操作：
-
-1. 在工作台顶部的通栏区域**右键**，选 **「更换背景」**。
-2. 选择一张本地图片或视频：
-   - 图片：`png`、`jpeg/jpg`、`webp`、`gif`
-   - 视频：`mp4`、`webm`、`mov`
-3. 弹出裁切窗口后，拖动选框移动，拖四个角缩放，选出要铺满通栏的区域：
-   - 图片会按通栏比例裁好再保存成新的 `.jpg` 文件。
-   - 视频会记下裁切位置，播放时按这个位置铺满通栏。
-4. 点 **「使用这个区域」** 确认。此时发生这些事：
-   - 新文件**立刻成为当前背景**，通栏马上换成它；同一时间只使用这一份。
-   - 新文件写进 `▷附件/00-工作室/Home/`（附件根目录下的 `00-工作室/Home`），文件名以 `Home-Background-` 加时间戳开头，例如 `Home-Background-20261217-001234.jpg`。
-   - 设置里的背景路径改为指向这个新文件。
-   - 同一文件夹里**以前的 `Home-Background` 文件会被自动移进 Obsidian 的回收站**。它们不会和新背景叠在一起，也不会继续留在原处占空间。需要找回时去 Obsidian 设置 → 文件与链接里的「回收站」或 `.trash` 文件夹。
-5. 如果裁切时点 **「取消」**，什么都不会改动：背景还是原来那张，文件也不会新增或删除。
-
-同一个右键菜单里还有：
-
-- **浅色文字** / **深色文字**：只改通栏上的标题、日期等文字颜色（浅色文字配深色背景，深色文字配浅背景），**不换背景文件，也不会删除旧背景**。
-
-补充说明：
-
-- 再次更换背景时，会重复上面的流程：新背景立刻生效，旧的 `Home-Background-*` 移入回收站。
-- 如果手动把新背景路径写进设置（`data.json`），Atrium Studio 会直接使用那个文件；但只有「更换背景」写入的 `Home-Background-*` 文件才会被自动清理旧文件逻辑接管。
-- 背景不是必须的。没有启用自动更换时，通栏显示默认的深色渐变。
-- 启用了「自动归档新附件」时，工作台里的背景文件不会被「归位整理」误移走。
-
-## 五、首页各区域与界面操作
-
-### 在办入口
-
-在「在办」那一排，卡片显示一个状态名和对应笔记数量。点击卡片会进入该状态的笔记列表；右上角时间按修改时间排序。
-
-- 它读取的是笔记属性（frontmatter）里的 `状态`，按照原文整句匹配（首尾空格会被忽略）。
-- 默认列表首次启用时自动生成：如果库里已经有 `待整理`、`进行中`、`复盘中` 中的若干个，就按这个顺序使用它们；如果一句都没有，就取扫描到的前三种不同状态（按出现次数从多到少）；如果库里一篇带状态的笔记都没有，就留空，等你在设置里添加。
-- 生成一次之后以你保存的配置为准，不会在每次启动时改回去。
-- 位于系统目录（`00-工作室`、模板文件夹、附件根目录）里的笔记不参与「在办」统计，避免把模板或工作台自己的记录算进去。
-
-### 书架
-
-「书架」把库根目录下的顶层文件夹显示成卡片，点击进入逐层浏览。
-
-以下目录**永久不会**出现在书架卡片里（内置隐藏）：
-
-- `00-工作室`（工作台自己的笔记与目标数据）
-- 模板文件夹（默认 `模板`，以设置里的路径为准）
-- 附件根目录（默认 `▷附件`）
-- `_导出`、`_模块导出`、`_保留的共享附件` 等系统目录
-- 以 `.` 开头的目录，例如 `.obsidian`、`.trash`
-
-其它顶层文件夹（比如你的模板库、归档文件夹）可以在设置里勾选隐藏，见下文「书架隐藏文件夹」。如果库里一个可显示的根目录文件夹都没有，书架会显示一句空状态提示。
-
-### 目标计划
-
-「目标计划」的内容保存在 `00-工作室/今日目标.md`（可读镜像）和插件数据 `.obsidian/plugins/atrium-studio/today-targets.json` 里。可在首页直接添加、完成、排序或删除目标。
-
-### 最近工作
-
-列出最近修改过的普通笔记。
-
-### 附件维护
-
-- **立即扫描**：统计附件数量、孤儿附件、空白文件和失效引用，并更新占用比例。
-- **检查清理**：打开弹窗查看分类明细，可把孤儿附件、0 字节文件和空文件夹移入回收站。空白文件和空文件夹不会自动删除。
-- **回收站**：在系统文件管理器中打开库的 `.trash` 文件夹。
-- **归位整理**：把以前放在错误位置的附件，按「附件根 / 顶层文件夹 / 笔记名」补回正确位置；会跳过背景、Canvas 引用、共享附件和归属不明的文件，并在移动前要求开启 Obsidian 的「始终更新内部链接」。
-
-### 附件命名与归档规则
-
-- 默认附件根目录是 `▷附件`，它默认被书架隐藏。
-- 当你在笔记里粘贴或拖入图片、PDF、音视频等附件时，Atrium Studio 会把文件保存到：
+- The default attachment root is `▷附件`, which is hidden from the bookshelf by default.
+- Pasting or dropping an image, PDF, audio, or video into a normal note saves it to:
 
   ```
-  附件根 / 笔记所在的顶层文件夹 / 笔记名 / 时间戳-标签.扩展名
+  <attachment root>/<top-level folder of the note>/<note name>/<timestamp>-<label>.<ext>
   ```
 
-  例如笔记在 `项目/示例笔记.md`，粘贴的截图会保存为 `▷附件/项目/示例笔记/20261217-101500-截图.png`，并在笔记里插入对应链接。
-- `attachmentDomain()` 取的是笔记路径的第一段文件夹，不要求特定编号。
-- 如果笔记**直接放在库根目录**，或者笔记位于模板文件夹、附件根目录等系统目录里，Atrium Studio 不接管这次粘贴，交回 Obsidian 原生保存位置，并给出提示。
-- 被多篇笔记同时引用的附件在归位时会放到 `▷附件/_共享/`。
-- 删除笔记后，只有在能确认附件归属、且没有其他引用或保护用途时，才会把相关附件移入回收站。
+  For example, pasting a screenshot into `项目/示例笔记.md` saves it as `▷附件/项目/示例笔记/20261217-101500-截图.png` and inserts the corresponding link.
+- Notes placed directly in the vault root, or inside system folders such as the template folder or attachment root, are not handled by Atrium Studio; Obsidian's native behavior is used and a notice is shown.
+- Attachments referenced by multiple notes are placed in `▷附件/_共享/` when rehoused.
+- When a note is deleted, its attachments are moved to the trash only when ownership is clear and there are no remaining references or protections.
 
-## 六、设置页（Obsidian 设置 → Atrium Studio）
+## Settings
 
-所有自定义都在 Obsidian 自带的设置窗口里完成：**设置 → 第三方插件 → Atrium Studio**。工作台页面上没有设置按钮，也不需要。
+Open **Settings → Third-party plugins → Atrium Studio**. All customization happens inside Obsidian's built-in settings window; the workbench itself has no settings button. Changes refresh any open workbench immediately.
 
-修改任何设置后，已经打开的工作台会立刻刷新。
+### 1. Name
 
-### 1. 名称
-
-| 设置项 | 默认值 | 说明 |
+| Setting | Default | Purpose |
 | --- | --- | --- |
-| 页眉小字 | `ATRIUM` | 通栏标题上方的小字，可以写成 `ALEX'S ATRIUM` 等任意文字 |
-| 页眉大标题 | `工作台` | 通栏上的大标题，可以改成 `我的中庭` 等 |
+| 页眉小字 (Kicker) | `ATRIUM` | Small text above the hero title, e.g. `ALEX'S ATRIUM` |
+| 页眉大标题 (Title) | `工作台` | Main title on the hero banner |
 
-### 2. 在办入口
+### 2. Status portals
 
-「在办」是工作台顶部的一排快捷入口：点击某个入口，会列出笔记属性里 `状态` 等于该词的所有笔记。设置页只列出**当前已添加**的入口，每个入口一张卡片：
+The settings page lists the portals currently added to the homepage:
 
-- **图标按钮（在显示名左侧）**：显示当前入口使用的图标；点击会展开图标选择面板，选完自动收起。不再需要手动输入图标名。
-- **显示名**：入口上显示的文字（默认与状态原文相同）。
-- **卡片右上角按钮**：`↑` `↓` 调整首页入口顺序，垃圾桶图标把这一项从在办入口里删除（只是不再显示，不会改动任何笔记）。
-- **状态信息**：卡片下方会注明对应的笔记属性 `状态：xxx` 以及库里有多少篇笔记使用它。
-- **添加状态**：在下方输入框填写状态名再点「添加」（或按回车），它会立即加入列表；输入框下方还会列出「库里已有的状态」，点一下即可快速添加。
-- 一个状态都没有时会给出空状态提示，首页「在办」整块不会显示，也不会留下空标题。
+- **Icon button** (left of the display name): click to open an icon picker; the selection is saved and the popover closes.
+- **Display name**: the text shown on the portal (defaults to the status value).
+- **Top-right buttons**: `↑` / `↓` reorder portals; the trash icon removes the portal from the homepage without modifying any notes.
+- **Status info**: shows the matching frontmatter property `状态：xxx` and how many notes in the vault use it.
+- **Add status**: enter a status value and click Add (or press Enter). Existing statuses found in the vault are shown as quick-add chips.
 
-### 3. 书架隐藏文件夹
+If no portals are configured, the homepage hides the status portal section entirely.
 
-- 列出库根目录下的文件夹。
-- `00-工作室`、模板文件夹、附件根目录等系统目录显示为「内置隐藏」，开关已打开且不可关闭。
-- 其它文件夹（比如你的模板库、归档目录）在紧凑列表中打开开关后就不再出现在书架的卡片里。
-- 这个开关只影响书架显示，不影响在办、最近工作、附件归属或笔记本身。
+### 3. Bookshelf hidden folders
 
-### 4. 新建类型
+- Lists top-level folders in the vault in a compact grid.
+- System folders such as `00-工作室`, the template folder, and the attachment root are marked as built-in hidden and cannot be toggled off.
+- Other folders can be toggled to hide them from the bookshelf cards. This only affects bookshelf display.
 
-这一节决定首页 **「新建」** 弹窗里出现哪些卡片，以及每种卡片「新建什么、落到哪里」。每一项是一张卡片，包含四个部分：
+### 4. New note types
 
-| 设置 | 怎么填 | 举例 |
+Each card represents an entry in the homepage **New** dialog:
+
+| Field | Description | Example |
 | --- | --- | --- |
-| 名称 | 卡片上显示的名称，也是新建时询问的标题类别 | `灵感`、`文章`、`项目` |
-| 模板文件（可留空） | 模板在库里的路径，从库根目录写起。留空则新建一篇空白笔记 | `模板/文章模板.md` |
-| 落点文件夹 | 新笔记保存到的文件夹路径，从库根目录写起，必须是你库里已有的文件夹 | `03 产出文章` |
-| 图标 | 点击卡片左上角的图标按钮展开选择器，卡片和「新建」弹窗都会显示它 | `file-pen`、`sparkles`、`book-open` 等 |
+| 名称 (Name) | Label on the card and in the dialog | `灵感`, `文章` |
+| 模板文件 (Template, optional) | Vault-relative path to a Markdown template; leave empty for a blank note | `模板/文章模板.md` |
+| 落点文件夹 (Destination folder) | Vault-relative destination folder; it must already exist | `03 产出文章` |
+| 图标 (Icon) | Click the icon at the top-left to pick from built-in icons | `sparkles`, `book-open` |
 
-#### 模板填写示例
+If the destination folder is empty, Atrium Studio falls back to the `落点` property inside the template's frontmatter. Templates without a destination never create a file; a notice explains what to configure.
 
-如果你想用常见的写作 / 项目模板，可以在设置里按下面这样填。**下面只是示例，文件夹路径请换成你自己库里实际存在的目录**：
+Card actions: `↑` / `↓` reorder, the trash icon deletes the card, and **添加类型** (Add type) appends a new card. If no note types are configured, the plugin attempts to discover existing `xxx模板.md` files in the template folder and infer their destination folder from frontmatter.
 
-| 名称 | 模板文件（可留空） | 落点文件夹 | 推荐图标 |
-| --- | --- | --- | --- |
-| 灵感 | `模板/灵感模板.md` | `01 随产/待处理` | `sparkles`（灵感） |
-| 文章 | `模板/文章模板.md` | `03 产出文章` | `file-pen`（文章） |
-| 项目 | `模板/项目模板.md` | `04 Vibe Coding/项目` | `folder-kanban`（项目） |
-| 读书 | `模板/读书模板.md` | `05 书影库/笔记` | `book-open`（读书） |
-| 资料 | `模板/资料模板.md` | `07 知识/资料` | `library`（资料） |
+Icons are chosen from a built-in popover picker, so there is no need to type Lucide icon names.
 
-对应的模板文件里通常会有一段 frontmatter：
+### 5. Paths
 
-```yaml
----
-类型: 文章
-状态: 进行中
-创建日期: "{{date:YYYY-MM-DD}}"
-落点: 03 产出文章
----
-```
+Enter vault-relative paths directly; leave a field empty to restore its default. Nested paths such as `我的/模板` are supported.
 
-「落点文件夹」填了就以设置里的为准；**留空时**才会读取模板里 frontmatter 的 `落点: 文件夹路径`。模板里的 `落点` 写的是相对库根目录的路径，带空格和中文都可以直接写。日记模板除外——「今日日记」单独由「路径 → 日记文件夹」控制。
-
-#### 图标选择
-
-点击新建类型卡片左上角的图标按钮，会展开一个图标选择面板，点一下即可选中（当前选中的图标有高亮边框），面板收起后卡片按钮会显示新图标。可选项包括：
-
-- 常用类型：`笔记`、`文章`、`灵感`、`项目`、`读书`、`资料`
-- 记录与规划：`点子`、`记录`、`日记`、`目标`、`代码`、`工作`、`学习`
-- 其他：`星标`、`收藏`、`喜欢`、`图片`、`音乐`、`生活`
-
-这些图标都是 Obsidian 内置的 Lucide 图标，不需要手动输入图标名。没有手动选择时，会按名称自动匹配（例如「文章」自动用 `file-pen`，「灵感」自动用 `sparkles`）。
-
-#### 操作与其他规则
-
-- 卡片右上角的 `↑` `↓` 调整顺序，垃圾桶图标删除这一项，底部「添加类型」新增一项（新增在列表末尾；设置页会保持当前滚动位置，不会整页跳走）。
-- 首页点「新建」时，弹窗大小会跟随卡片数量变化，卡片水平居中排列。
-- 如果你还没有配置过「新建类型」，但模板文件夹里已经有常见命名风格的 `灵感模板.md`、`文章模板.md`、`项目模板.md`、`读书模板.md` 等文件，Atrium Studio 会自动把它们识别为新建卡片，并从模板里的 `落点` 读取目标文件夹；打开设置页后可以直接在列表里改名称、模板、落点和图标。
-- 没有设置模板、落点为空，或落点文件夹在库里不存在时，点「新建」不会创建任何文件，而是弹出提示并可直接跳到这一节修改。
-
-### 5. 路径
-
-直接填写库内路径（和 Obsidian 原生模板位置设置一样），留空恢复默认。路径可以带层级，例如 `我的/模板`。
-
-> 从更早的版本升级时，如果设置里的工作台路径仍是 `Atrium/工作台.md`、附件根目录仍是 `附件`，插件会在启用时自动把旧默认目录迁到 `00-工作室/Home.md` 和 `▷附件`（会同步更新内部链接）；你自己改过的路径不会被改动。
-
-| 设置项 | 默认值 | 它到底管什么 |
+| Setting | Default | Purpose |
 | --- | --- | --- |
-| 工作台笔记 | `00-工作室/Home.md` | 首页显示在哪篇笔记里。默认放在 `00-工作室` 文件夹中，文件名默认使用 `Home.md`。这里只告诉插件去哪打开首页；如果你改了路径，请自行把这篇文章移动或重命名到对应位置 |
-| 模板文件夹 | `模板` | 存放 Markdown 模板的文件夹路径，供「新建类型」引用，也用于自动识别 `xxx模板.md` |
-| 日记文件夹 | `日记` | 「今日日记」把当天的 `YYYY-MM-DD.md` 存到这里；没设置好时点「今日日记」只会提示去设置，不会直接创建 |
-| 附件根目录 | `▷附件` | 粘贴或拖入图片、PDF 等附件自动归档的根文件夹，实际保存路径是 `附件根目录/笔记所在的顶层文件夹/笔记名/时间戳-名称.扩展名`。默认叫 `▷附件`，并会自动从书架隐藏 |
+| 工作台笔记 (Workbench note) | `00-工作室/Home.md` | Note that displays the homepage |
+| 模板文件夹 (Template folder) | `模板` | Folder containing Markdown templates |
+| 日记文件夹 (Daily note folder) | `日记` | Folder for `YYYY-MM-DD.md` daily notes |
+| 附件根目录 (Attachment root) | `▷附件` | Root folder for archived attachments |
 
-### 6. 行为
+### 6. Behavior
 
-- **启动时打开工作台**：打开 Obsidian 时自动打开工作台首页（默认开启）。
-- **自动归档新附件**：粘贴或拖入附件时自动命名归档（默认开启）。
+- **启动时打开工作台** (Open workbench on startup): opens the homepage when Obsidian starts (enabled by default).
+- **自动归档新附件** (Auto-file new attachments): renames and archives pasted or dropped attachments (enabled by default).
 
-### 「新建」与「今日日记」在路径没设置好时怎么处理
+If a required path is missing, clicking **今日日记** (Today's note) or **新建** (New) shows a notice instead of writing files. The notice includes a button that opens the relevant settings page.
 
-Atrium Studio 不会为了新笔记自动创建任何默认目录，也不会在你还没确认路径时偷偷把文件写到库根目录。第一次使用前请先到 **设置 → Atrium Studio** 填写要用的路径，并在 **新建类型** 里添加至少一项。具体行为：
+## Customization
 
-- 点首页 **「今日日记」**：
-  - 如果日记文件夹（或日记模板里的 `落点` 文件夹）已经设置好且库里存在：直接打开/创建当天的 `YYYY-MM-DD.md`。
-  - 如果日记文件夹还没有设置，或指向的文件夹在库里不存在：**不会直接创建任何文件**，而是弹出提示框说明该去哪里修改，点「去设置」会直接打开 Obsidian 设置里的 Atrium Studio 页面。设置好并保存后再点「今日日记」即可正常创建。
-- 点首页 **「新建」**：
-  - 弹出「新建」卡片弹窗，卡片来自「设置 → Atrium Studio → 新建类型」（或模板文件夹里自动识别的 `xxx模板.md`）。
-  - 选中某项后落点依次取：这一项的「落点文件夹」→ 模板里的 `落点` 属性。模板文件留空则新建一篇空白笔记。
-  - 还没有任何新建类型、模板文件不存在、落点为空或落点文件夹不存在时：**不会创建文件**，而是弹出提示框，说明该改哪里，并可直接跳转设置页。
-- 命令面板里的「新建灵感 / 新建文章 / 新建项目 / 新建读书笔记」：会优先匹配同名的新建类型，否则查找模板文件夹里的同名 `xxx模板.md`；找不到时同样弹出提示框并可跳转设置页。新建灵感时，如果「在办」里有配置状态，会自动写入第一个状态作为 `状态` 属性。
-- 在文件夹里右键/进入一层后新建属于该文件夹的笔记不受影响，因为目标文件夹本身已经存在。
-- 所有新笔记创建时如果重名，会自动在标题后加 ` 2`、` 3`，不会覆盖旧文件。
+### Accent color
 
-## 七、从零开始配置一个自己的库（示例）
+Icons, buttons, switches, highlights, progress bars, tags, and the default hero gradient use Obsidian's `--interactive-accent` variable (and colors mixed from it) rather than hard-coded colors.
 
-1. 用 Obsidian 新建一个空库（或者用你现有的库）。
-2. 把三个插件文件放进 `.obsidian/plugins/atrium-studio/`，启用 Atrium Studio。
-3. 此时库里应该只有 `00-工作室/Home.md` 和 `00-工作室/怎么用.md`（`怎么用.md` 会在文件列表里自动隐藏），工作台自动打开：通栏是默认渐变，没有文件夹卡片，也不报错。
-4. 按你自己的习惯建几个顶层文件夹，比如 `学习`、`生活`、`项目`；在工作台首页的书架上它们会自动出现。
-5. 给几篇笔记的 frontmatter 写上 `状态: 进行中`（或你自己的 `状态: 在写`）。
-6. 打开 **设置 → Atrium Studio → 在办入口**：
-   - 勾选你想显示的状态；不想要的取消勾选。
-   - 把显示名改成你顺眼的字，例如把 `进行中` 显示成「在写」，换一个图标，调整顺序。
-   - 如果状态还没在库里出现，用「添加状态」手写一个。
-7. 在 **设置 → Atrium Studio → 名称** 里把页眉小字改成 `ALEX'S ATRIUM`，大标题改成你想要的名字。
-8. 在 **设置 → Atrium Studio → 书架隐藏文件夹** 里开关不想展示的顶层文件夹。
-9. 在 **设置 → Atrium Studio → 路径** 里直接填写「模板文件夹」「日记文件夹」「附件根目录」等你库里实际使用的路径；再到 **设置 → Atrium Studio → 新建类型** 添加首页「新建」卡片（名称、模板文件可留空、落点文件夹、图标）。不设置也没关系：点「新建」或「今日日记」时插件会先弹出提示，引导你回来设置，不会直接创建文件。
-10. 在首页通栏上右键 →「更换背景」，选一张图或一个视频，裁切后确认。背景立刻生效，旧背景自动进回收站。
-11. 打开任意一篇普通笔记，粘贴一张截图：它会被保存到 `▷附件/<笔记所在顶层文件夹>/<笔记名>/时间戳-截图.png`，书架上不会出现 `▷附件` 文件夹。
-12. 如果之前手动把附件放乱了，在首页「附件维护」点「归位整理」补回来；先开启 Obsidian 的「始终更新内部链接」。
+- Obsidian's default accent is purple, so the controls start out purple.
+- Change it in **Settings → Appearance → Accent color**. The workbench, settings UI, and native Obsidian controls update together without editing code or restarting.
+- Light, dark, and third-party themes supply their own accent and text colors; the plugin adapts automatically.
+- To use a different accent only inside the workbench, override `--interactive-accent` within the `.atrium` scope in `styles.css` or in a CSS snippet.
 
-到这一步整个工作台就是你的了。
+### Using AI to customize the code
 
-## 八、用 AI 自定义
+Only two files contain source code: `main.js` (logic) and `styles.css` (styles). There is no build step. After editing, reload the plugin (toggle it off and on, or restart Obsidian).
 
-### 界面强调色跟随 Obsidian 主题色
+Useful locations:
 
-工作台里的图标、按钮、开关、选中/悬停高亮、进度条、标签和默认通栏渐变等强调色元素，都没有写死成某一套固定颜色，而是使用 Obsidian 的强调色变量 `--interactive-accent`（以及由它派生出的半透明混合色）。
+- Defaults and paths: `defaults` and `PATHS` in `onload`
+- Homepage layout: `renderHomeLayer`
+- Status portal statistics and rendering: `fillStatusPortals` and `filesWithStatus`
+- Attachment archiving: `handleAttachmentInput` / `noteAttachmentFolder`
+- Background selection and cleanup: `pickHomeBackground` and `sweepOldBackgrounds`
 
-- Obsidian 默认的强调色是紫色，所以开箱时这些控件就是紫色。
-- 想换颜色：打开 **设置 → 外观 → 强调色**（Accent color），选择预设颜色或输入自定义色值。改完后，工作台、设置页和 Obsidian 自带的控件会一起变成新颜色，不需要修改插件源码，也不需要重启。
-- 不同主题（浅色 / 深色 / 第三方主题）会各自提供对应的强调色与文字颜色，工作台会自动适配。
-- 如果你只希望工作台使用单独的强调色、而不影响 Obsidian 其它界面，可以在 `styles.css` 里 `.atrium` 作用域内覆写 `--interactive-accent`（或写一个 CSS Snippet）。
+Back up the entire `.obsidian/plugins/atrium-studio/` folder before making changes.
 
-### 用 AI 改代码
+## Data and privacy
 
-Atrium Studio 只有两个源码文件需要改：`main.js`（逻辑）和 `styles.css`（样式）。没有构建步骤，改完保存并在插件设置里关闭再开启 Atrium Studio（或重启 Obsidian）即可生效。
+Plugin runtime data is stored under `.obsidian/plugins/atrium-studio/`:
 
-可以把仓库交给自己的 AI，并说明想改什么。例如：
+- `data.json`: settings (titles, portals, hidden folders, paths, background path, etc.)
+- `today-targets.json` / `today-targets.backup.json`: goal data
 
-- 「打开 `main.js` 里的 `renderHomeLayer`，在四块卡片后面加一块『随机漫游』，点击随机打开 `学习` 文件夹里的一篇笔记；样式仿照现有 `.js-card`。」
-- 「把 `styles.css` 里通栏大标题的字号从 64px 改成 48px，把左右 gutter 从 68px 改成 40px。」
-- 「删掉 `fillAttachmentCard` 里的『检查清理』按钮，只保留『归位整理』。」
-- 「在设置页 `AtriumSettingTab` 里新增一个开关，控制首页显示日期。」
+This repository does **not** include `data.json`, `today-targets*.json`, personal notes, background images, or preset folder trees.
 
-修改前建议先备份整个 `atrium-studio` 文件夹。`main.js` 中设置默认值集中在 `onload` 的 `defaults` 和 `PATHS`；首页四块的渲染在 `renderHomeLayer`；在办入口的统计与渲染在 `fillStatusPortals` 和 `filesWithStatus`；附件归档在 `handleAttachmentInput` / `noteAttachmentFolder`；背景更换在 `pickHomeBackground` 与 `sweepOldBackgrounds`。
+The plugin does not make network requests and does not collect telemetry.
 
-## 九、发布/备份时不要带上个人数据
+## Troubleshooting
 
-插件的运行数据写在库的 `.obsidian/plugins/atrium-studio/` 下，包括：
+**The workbench is blank**
+Make sure the note is in **Reading view** and the code block language is `atrium`.
 
-- `data.json`：你的设置（名称、入口、隐藏文件夹、路径、背景路径等）
-- `today-targets.json` / `today-targets.backup.json`：目标计划数据
+**The homepage note was not created**
+Verify that `main.js`, `manifest.json`, and `styles.css` exist in `.obsidian/plugins/atrium-studio/`, that the plugin is enabled, and that "Open workbench on startup" is on. You can also run **打开工作台** from the command palette or copy `starter/Home.md` into your vault.
 
-如果你以后把本仓库再分享出去，**不要把 `data.json` 和 `today-targets*.json` 放进仓库**；图片和视频背景在库的 `▷附件/00-工作室/Home/` 里，也不属于插件源码。
+**A folder is missing from the bookshelf**
+It may be a system folder, hidden via **Bookshelf hidden folders**, or start with `.`. Unhide it in settings if needed.
 
-## 十、常见问题与排错
+**Pasted images are not archived**
+The note is probably in the vault root or inside a system folder. Move it into a normal top-level folder first.
 
-**工作台打开了但是空白？**
-确认笔记处在**阅读视图**（工作台代码块只在阅读视图渲染），并且代码块语言是 `atrium`。如果之前从旧版本复制过来的是别的语言，把它改成 `atrium`。
+**A status is missing from the portals**
+Open **Settings → Atrium Studio → Status portals**. If the status is not listed, add it manually and make sure the note's frontmatter uses `状态: your-value` with an ASCII colon.
 
-**启用后没有看到 `00-工作室/Home.md`？**
-确认 `.obsidian/plugins/atrium-studio/` 下有 `main.js`、`styles.css`、`manifest.json` 三个文件，插件已启用，并在设置里确认「启动时打开工作台」或手动用命令「打开工作台」。如果是升级安装，也可以手动复制 `starter/Home.md` 到库中。
+**An old background disappeared**
+Previous `Home-Background-*` files are intentionally moved to Obsidian's trash. You can restore them from `.trash`. Canceling the crop dialog changes nothing.
 
-**书架上没有某个文件夹？**
-它可能是系统目录（`00-工作室`、模板文件夹、附件根目录、`_导出` 等），或者被你在「书架隐藏文件夹」里勾选了，或者名字以 `.` 开头。确认后在设置里取消隐藏即可。
+**A background video does not play**
+Check that the file is `mp4`, `webm`, or `mov` and that the codec is supported by Electron (H.264 MP4 is the safest choice).
 
-**粘贴图片没有归档，只提示了默认位置？**
-说明当前笔记在库根目录，或者在模板/附件根等系统目录里。把笔记放到任意一个普通顶层文件夹里再粘贴即可。
+**Uninstalling**
+Disable and remove the plugin in Obsidian settings. Optionally delete `00-工作室/` and any background files you no longer need under `▷附件/00-工作室/Home/`.
 
-**在办里没有我的状态？**
-打开设置 → Atrium Studio → 在办入口，勾选它；如果列表里没有，检查笔记 frontmatter 里是否写的是 `状态: 你的状态`（冒号是英文冒号），或者用「添加状态」手写一个完全一致的原文。
-
-**换了背景，旧背景不见了？**
-旧背景是被自动移进了 Obsidian 回收站，这是设计好的清理行为，避免同一时间叠着多份背景文件。可以在回收站里找回。取消裁切则不会改动任何文件。
-
-**背景视频不播放？**
-确认系统/浏览器允许本地视频自动播放，并检查文件是否为 `mp4`、`webm` 或 `mov`。有些编码（如部分 HEVC）可能不被 Electron 支持，可先转成 H.264 MP4 再试。
-
-**设置改了但页面没变色/没刷新？**
-设置保存后会自动刷新已打开的工作台；如果页面在后台标签页，切回该标签即可看到更新。
-
-**我想彻底卸载。**
-在 Obsidian 设置里关闭并删除 Atrium Studio 插件，然后视情况删除库里的 `00-工作室/` 文件夹（工作台笔记、怎么用、目标数据）以及你不再需要的 `▷附件/00-工作室/Home/` 背景文件。删除前请自行备份。
-
-## 十一、仓库结构
+## Repository structure
 
 ```
 atrium-studio/
-├── main.js         插件主逻辑（Obsidian 直接加载）
-├── styles.css      样式
-├── manifest.json   插件清单（id: atrium-studio, name: Atrium Studio）
-├── versions.json   版本与最低 Obsidian 版本对应表
-├── .gitignore      Git 忽略规则（排除个人数据与测试库）
+├── main.js              Plugin logic (loaded directly by Obsidian)
+├── styles.css           Styles
+├── manifest.json        Plugin manifest (id: atrium-studio, name: Atrium Studio)
+├── versions.json        Version to minimum Obsidian version map
+├── .gitignore           Git ignore rules (excludes personal data and test vaults)
 ├── starter/
-│   └── Home.md    可手动复制进库的起始笔记（正文只有 atrium 代码块）
+│   └── Home.md          Starter note containing only the atrium code block
 ├── assets/
-│   ├── 截图1.png   首次启用后的默认目录示例
-│   └── 截图2.png   工作台首页预览
-├── LICENSE         PolyForm Noncommercial License 1.0.0
-└── README.md       本说明
+│   ├── default-folders.png  Default folders after first launch
+│   └── home-preview.png     Workbench homepage preview
+├── LICENSE              PolyForm Noncommercial License 1.0.0
+├── README.md            English documentation (this file)
+└── README.zh-CN.md      Chinese documentation
 ```
 
-## 十二、许可摘要
+## License
 
-- 作者：**池外 ChiWai**。
-- 许可：**PolyForm Noncommercial License 1.0.0**。
-- 允许：个人用途的免费使用、修改、分享，以及非商业组织（教育、公益、政府等）的非商业使用。
-- 不允许：出售、收费分发、把本软件或其修改版用于商业盈利。
-- 以 [`LICENSE`](LICENSE) 全文为准；源文件头部的版权与许可声明请勿删除。
+- Author: **池外 ChiWai**
+- License: **PolyForm Noncommercial License 1.0.0** (full text in [`LICENSE`](LICENSE))
+- Permitted: free use, modification, and sharing for personal purposes, and noncommercial use by noncommercial organizations (educational, charitable, public-interest, government, etc.).
+- Not permitted: selling the software or modified versions, paid distribution, or any commercial use.
+- Keep the `LICENSE` file and copyright/license notices in source headers when redistributing.
