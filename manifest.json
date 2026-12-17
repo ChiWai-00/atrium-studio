@@ -1,9 +1,9 @@
 {
   "id": "atrium-studio",
   "name": "Atrium Studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.5.0",
-  "description": "可换静图或循环视频的 Obsidian 工作台.",
+  "description": "A customizable workbench homepage with an image or video hero, status portals, and an organized bookshelf.",
   "author": "池外 ChiWai",
   "isDesktopOnly": true
 }

@@ -1,10 +1,53 @@
 # Atrium Studio · 中庭
 
+## English
+
+**Atrium Studio** is a customizable workbench homepage plugin for Obsidian. It adds a hero banner that can display a still image or looping video, a row of status portals, a bookshelf browsing your top-level folders, a goal tracker, recent notes, and attachment maintenance tools.
+
+![Workbench preview](assets/截图2.png)
+
+### Features
+
+- **Hero banner**: default gradient sky, or pick a local image / looping video with cropping. Light or dark title text.
+- **Status portals**: configurable shortcuts that list notes whose `状态` frontmatter property matches a status. Pick icon, label, and order from the settings tab.
+- **Bookshelf**: cards for top-level folders in your vault, with hidden folders customizable in settings.
+- **Goals, recent work, attachment maintenance**: built into the workbench; attachments are auto-named and filed by top-level folder and note.
+- **Accent color aware**: UI accents follow Obsidian's accent color from **Settings → Appearance**.
+- **Local only**: no network requests, no telemetry, no ads.
+
+### Installation
+
+**From the Community plugins directory (after listing is approved):**
+
+1. Open Obsidian **Settings → Third-party plugins**.
+2. Disable Restricted mode if prompted.
+3. Click **Browse**, search for **Atrium Studio**, and install it.
+4. Enable the plugin.
+
+**Manual installation:**
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub release (or this repository root).
+2. Create `<your vault>/.obsidian/plugins/atrium-studio/` and copy the three files into it.
+3. Restart Obsidian, then enable **Atrium Studio** in **Settings → Third-party plugins**.
+
+Requires Obsidian desktop 1.5.0 or newer. Mobile is not supported.
+
+### Usage
+
+1. Open the command palette and run **打开工作台** (Open workbench), or open `00-工作室/Home.md` in reading view. The plugin creates this note on first enable.
+2. Right-click the hero banner to change the background image or video.
+3. Open **Settings → Atrium Studio** to customize the title, status portals, hidden folders, note types, and paths.
+4. Paste an image into a normal note to archive it automatically under the attachment root.
+
+For the full guide in Chinese, see the sections below.
+
+---
+
 **Atrium Studio** 是 Obsidian 里的一张工作台。上方是一面通栏，可以放静图或循环播放的视频，可以裁切，可以切换浅色或深色标题；下面依次是在办入口、书架、目标计划、最近工作与附件维护。它不是单独的软件，而是一个装进你现有库里的 Obsidian 插件。
 
 名字取「中庭」的意思：先看见这一面光和画面，再走进自己的文件夹。
 
-> 作者：池外 ChiWai · 当前版本：1.0.0 · 适用于 Obsidian 桌面版 1.5.0 及以上。
+> 作者：池外 ChiWai · 当前版本：1.0.1 · 适用于 Obsidian 桌面版 1.5.0 及以上。
 
 ## 许可与使用边界（请先读这一节）
 
