@@ -2,8 +2,8 @@
 const { Plugin, PluginSettingTab, Setting, ItemView, TFile, TFolder, normalizePath, Notice, setIcon, Menu, Modal, MarkdownRenderer, Platform } = require('obsidian');
 
 /* Atrium — Obsidian 工作台
- * Author: 池外Chiwai
- * Copyright (c) 2026 池外Chiwai
+ * Author: 池外 ChiWai
+ * Copyright (c) 2026 池外 ChiWai
  * Licensed under PolyForm Noncommercial License 1.0.0.
  * 禁止出售、收费分发或用于商业盈利；许可全文见 LICENSE。
  */
@@ -4232,7 +4232,7 @@ module.exports = class AtriumPlugin extends Plugin {
   async ensureHowTo() {
     if (this.app.vault.getAbstractFileByPath(HOW_TO)) return;
     await this.ensureFolder(PATHS.studio);
-    await this.app.vault.create(HOW_TO, '# 怎么用\n\n## 工作台\n\n先在「设置 → 第三方插件 → Atrium」里填写路径（模板文件夹、日记文件夹等），并在「新建类型」里设置首页「新建」卡片：名称、模板文件（可留空）和落点文件夹。没设置好时插件会弹出提示并带你回到设置页。\n\n## 导出\n\n## 版权与许可\n\n作者：池外Chiwai。Atrium 采用 PolyForm Noncommercial License 1.0.0 许可：可以免费用于个人用途，也可以自行修改和分享，但禁止出售、收费分发或以任何形式用于商业盈利。许可全文见项目的 LICENSE 文件。\n');
+    await this.app.vault.create(HOW_TO, '# 怎么用\n\n## 工作台\n\n先在「设置 → 第三方插件 → Atrium」里填写路径（模板文件夹、日记文件夹等），并在「新建类型」里设置首页「新建」卡片：名称、模板文件（可留空）和落点文件夹。没设置好时插件会弹出提示并带你回到设置页。\n\n## 导出\n\n## 版权与许可\n\n作者：池外 ChiWai。Atrium 采用 PolyForm Noncommercial License 1.0.0 许可：可以免费用于个人用途，也可以自行修改和分享，但禁止出售、收费分发或以任何形式用于商业盈利。许可全文见项目的 LICENSE 文件。\n');
   }
 
   async editGuide(section) {
@@ -6497,7 +6497,7 @@ class AtriumSettingTab extends PluginSettingTab {
         }));
     page.createDiv({
       cls: 'atrium-settings-footer',
-      text: '作者：池外Chiwai · 非商业许可 PolyForm Noncommercial 1.0.0'
+      text: '作者：池外 ChiWai · 非商业许可 PolyForm Noncommercial 1.0.0'
     });
     // 立即恢复并在下一帧再恢复一次，抵消重绘触发的滚动复位。
     const restoreScroll = () => this.restoreScrollPositions(scrollPositions);
