@@ -1,0 +1,9 @@
+{
+  "id": "atrium-studio",
+  "name": "Atrium Studio",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "可换静图或循环视频的 Obsidian 工作台.",
+  "author": "池外Chiwai",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,14 @@
+# 个人库数据（不要提交）
+.obsidian/
+data.json
+today-targets.json
+today-targets.backup.json
+today-targets*.json
+
+# 测试库 / 依赖 / 系统文件
+node_modules/
+test-vault/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

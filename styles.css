@@ -1,0 +1,3001 @@
+/* Atrium — plugin styles.
+ * Author: 池外Chiwai
+ * Copyright (c) 2026 池外Chiwai
+ * Licensed under PolyForm Noncommercial License 1.0.0.
+ * 禁止出售、收费分发或用于商业盈利；许可全文见 LICENSE。
+ */
+
+/* 工作台页：去掉 Obsidian 原生顶栏。
+ * 工作台有自绘大标题，原生面包屑纯属重复；
+ * 且顶栏是不透明白底，会在背景上方留一道白条，把通边效果切断。 */
+.workspace-leaf-content:has(.atrium) .view-header {
+  display: none;
+}
+
+/* 右下角那一块是状态栏：字数、「阅读视图」，以及藏掉条目后仍留下的圆角。
+ * 工作台是整页应用，当前页是工作台时把整条收掉。 */
+body:has(.workspace-leaf.mod-active .atrium) .status-bar {
+  display: none;
+}
+
+/* Atrium Home — pane-responsive, theme-aware */
+.markdown-preview-view:has(.atrium) {
+  padding: 0 !important;
+}
+/* 防止「标题闪一下」：.inline-title 由文件名生成，第一帧就会以默认黑字画出来。
+ *
+ * 结论性事实（已实测）：笔记正文（包括代码块占位 <code>）的渲染晚于标题，
+ * 所以任何「笔记内部」的锚点都不可能早于标题出现。唯一能赶在首帧前生效的
+ * 是 JS：插件用 MutationObserver 在 leaf 插入 DOM 的微任务里打标记，
+ * 此时浏览器尚未绘制，.inline-title 从第一帧起就是隐藏的。 */
+.workspace-leaf-content.atrium-no-title .inline-title,
+.workspace-leaf-content.atrium-no-title .metadata-container,
+.workspace-leaf-content.atrium-no-title .mod-header {
+  display: none !important;
+}
+/* 插件接管前的代码原文也可能是等宽字体，一并先藏。 */
+.markdown-preview-view:has(.atrium) pre:has(> code.language-atrium) {
+  display: none !important;
+}
+.markdown-preview-view:has(.atrium) .inline-title,
+.markdown-preview-view:has(.atrium) .metadata-container,
+.markdown-preview-view:has(.atrium) .mod-header {
+  display: none !important;
+}
+.markdown-preview-view:has(.atrium) .markdown-preview-sizer,
+.markdown-preview-view:has(.atrium) .markdown-preview-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+.markdown-preview-view:has(.atrium) .markdown-preview-section > div:has(.atrium) {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* 工作台背景已改为挂在滚动容器外的独立 surface（见 main.js mountStudioSurface）。
+ * 内容层 .atrium 不再自己画背景，否则两层叠加、且内层仍会在滚动条左侧断开。
+ * 保留 .atrium-hero-surface 那一支——它就是新的背景层。
+ *
+ * 选择器同时写 is-atrium-page 与 :has(.atrium)：
+ * 后者与文件里其它规则一致，且不依赖 JS 打类。曾经页面类被挂到外层
+ * .markdown-reading-view 上，这几条全部落空，于是内容层自己那份 ::before
+ * 背景和视频壳又活了回来——同一张背景被画两遍，滚动条槽里露出的就是
+ * 第二份、裁切还不同的背景。加 :has() 兜底后不会再出现这种回归。 */
+.markdown-preview-view.is-atrium-page .atrium::before,
+.markdown-preview-view:has(.atrium) .atrium::before {
+  display: none !important;
+}
+.markdown-preview-view.is-atrium-page .atrium .js-home-video-shell,
+.markdown-preview-view:has(.atrium) .atrium .js-home-video-shell {
+  display: none !important;
+}
+/* 内容层必须透出下面的 surface，否则不透明底色会把背景整块盖住。 */
+.markdown-preview-view.is-atrium-page .atrium,
+.markdown-preview-view:has(.atrium) .atrium {
+  background: transparent !important;
+}
+
+/* ===== 工作台页面 ===== */
+/* 背景层要能铺到滚动条下方，必须让沿途容器透明，
+ * 否则 .markdown-preview-view 的不透明底色会把 surface 盖住。
+ * 第二个选择器（:has）与文件里其它规则保持同一套写法，不依赖 JS 打类。 */
+.markdown-preview-view.is-atrium-page,
+.markdown-preview-view:has(.atrium) {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent !important;
+  padding-top: 0 !important;
+}
+.workspace-leaf-content:has(.is-atrium-page) .view-content,
+.workspace-leaf-content:has(.is-atrium-page) .markdown-reading-view,
+.workspace-leaf-content:has(.is-atrium-page) .markdown-source-view,
+.workspace-leaf-content:has(.atrium) .view-content,
+.workspace-leaf-content:has(.atrium) .markdown-reading-view,
+.workspace-leaf-content:has(.atrium) .markdown-source-view {
+  background-color: transparent !important;
+}
+/* surface 铺满整个滚动容器宽度（含滚动条区域），高度由 --atrium-hero-h 控制。 */
+.atrium-hero-surface.studio-surface {
+  inset: 0 0 auto 0;
+  width: 100%;
+  max-width: none;
+}
+
+.markdown-preview-view:has(.atrium) pre:has(code.language-atrium) { display: none !important; }
+
+/* 页面内容列宽：改这一处整页一起变。
+ * 故意挂在 :root 而不是 .atrium 上 —— .atrium-hero-surface 是
+ * .markdown-preview-view 的子节点、与内容层互为兄弟，变量不会横向传递。 */
+:root {
+  --atrium-page-column: 1464px;
+  /* 横向 gutter（外框到内容的距离）。
+   * 标题、日期、卡片都只从这一个令牌取横向边距，才能逐像素对齐；
+   * 超宽窗按列宽 1464 居中，不会失配。 */
+  --atrium-page-gutter: max(68px, calc((100% - var(--atrium-page-column)) / 2));
+  /* 以下 6 个色值原本散落在各条规则里，收成令牌便于统一调整。
+   * 取值与改造前逐字相同，不改变任何渲染结果。 */
+  --atrium-black: #000;      /* 背景蒙版渐变的起点 */
+  --atrium-white: #fff;      /* 深色 hero 上的文字/描边/缩略图底 */
+  --atrium-ink: #1c2126;     /* 深色底上的反色文字 */
+  --atrium-fallback-a: #273355;  /* 未设置背景图时的默认渐变 */
+  --atrium-fallback-b: #27223f;
+  --atrium-fallback-c: #182133;
+}
+
+.atrium ::selection,
+.modal.atrium-dialog ::selection,
+.atrium input::selection,
+.atrium textarea::selection,
+.modal.atrium-dialog input::selection,
+.modal.atrium-dialog textarea::selection {
+  background-color: var(--text-selection);
+}
+
+.atrium {
+  --js-card: color-mix(in srgb, var(--background-primary) 96%, var(--background-secondary));
+  --js-border: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  --js-muted: color-mix(in srgb, var(--text-normal) 56%, transparent);
+  --js-shadow: 0 8px 24px rgba(0,0,0,.045);
+  --js-bg-mask: radial-gradient(145% 100% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  /* 通边：容器吃满窗格宽度，背景 ::before / .js-home-video-shell 以 padding box
+   * 定位，于是自动铺到左右边缘。内容靠下面的 padding 收进列宽，不搬移任何 DOM。 */
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  /* gutter 按令牌推导：以 68px 为基准，超宽窗按列宽 1464 居中。
+   * 内容不再各自重复留边距（hero / actions / portals / grid 的左右内边距归零），
+   * 否则 68 + 18 会双倍叠出 86px。 */
+  padding: 0 var(--atrium-page-gutter) 34px;
+  overflow: hidden;
+  background: var(--background-primary);
+  font-family: var(--font-interface);
+}
+.markdown-preview-view .atrium,
+.markdown-preview-view .atrium :is(h1, h2, h3, h4, h5, h6, p, li, button, input, textarea, label, span, div, a) {
+  font-family: var(--font-interface) !important;
+}
+
+/* 背景高度：由 JS 写入 --atrium-hero-h（= 宽度 / 2.815，夹在 260~720px）。
+ * 不用 aspect-ratio：它与 max-height 并存时会先按比例算高再夹上限，
+ * 宽度不变而高度被夹 → 比例破坏、画面压扁。JS 显式算更可控。 */
+.atrium::before,
+.atrium-hero-surface::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--atrium-hero-h, 520px);
+  background-image:
+    linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,.04) 24%, transparent 42%),
+    var(--atrium-home-image, linear-gradient(135deg, var(--atrium-fallback-a) 0%, var(--atrium-fallback-b) 55%, var(--atrium-fallback-c) 100%));
+  background-size: cover;
+  background-position: center 28%;
+  filter: saturate(1.02);
+  -webkit-mask-image: var(--js-bg-mask);
+  mask-image: var(--js-bg-mask);
+}
+/* 视频模式：::before 只留渐变遮罩，视频层在下面 */
+.atrium.has-video-bg::before,
+.atrium-hero-surface.has-video-bg::before {
+  background-image: linear-gradient(to bottom, rgba(0,0,0,.2) 0%, rgba(0,0,0,.04) 24%, transparent 42%);
+  filter: none;
+}
+.atrium .js-home-video-shell,
+.atrium-hero-surface .js-home-video-shell {
+  position: absolute;
+  z-index: -3;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* 与 ::before 同高：共用 --atrium-hero-h，否则视频会溢出或露底。 */
+  height: var(--atrium-hero-h, 520px);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--js-bg-mask);
+  mask-image: var(--js-bg-mask);
+}
+/* 不再按窗口宽度切换固定高度：高度一律由 --atrium-hero-h 推导，
+ * 否则宽窄窗之间会出现高度跳变、与等比缩放打架。 */
+.atrium .js-home-video,
+.atrium-hero-surface .js-home-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  pointer-events: none;
+  filter: saturate(1.02);
+  /* 关键：内核 app.css 有 `img, video { max-width: 100% }`。
+   * 视频按 cover 放大后内联宽常常大于壳（极窄窗下是 574px vs 485px），
+   * 一旦被夹回 100%，left 的负偏移仍然生效，画面就整体左移、右侧露出底色条。
+   * 这里是「裁切盒内的取景」，宽高由 JS 显式给出，必须允许超出壳。 */
+  max-width: none;
+  max-height: none;
+}
+.atrium::after {
+  content: none;
+}
+
+/* ===== 背景层 surface ===== */
+
+/* 纯背景层，绝对定位在页面顶端，不参与文档流，不拦截点击。
+ * 刻意不给 z-index / isolation：一旦自成层叠上下文，层级关系会被打乱。
+ * 不建上下文时 ::before(-2) 直接落在 .markdown-preview-view 的层叠上下文里，
+ * 永远在内容之下、页面背景之上。 */
+.atrium-hero-surface {
+  position: absolute;
+  inset: 0 0 auto 0;
+  /* 高度与 ::before / 视频壳同源，三者必须完全对齐。 */
+  height: var(--atrium-hero-h, 520px);
+  pointer-events: none;
+  /* 极窄窗下内容若发生横向溢出，页面可向右滚动，而本层只铺到容器宽度，
+   * 滚动后右侧就露出底色（看起来像「背景被挤到左边」）。
+   * 左右各多铺 1px 并靠 clip 兜住，避免滚动条把背景切出一道缝。 */
+  width: 100%;
+  max-width: 100%;
+  /* 遮罩变量原定义在 .atrium 上，这里必须自带一份，否则 mask-image 无效、背景硬切边。 */
+  --js-bg-mask: radial-gradient(145% 100% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+.atrium-hero-surface.layout-medium {
+  --js-bg-mask: radial-gradient(210% 96% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+.atrium-hero-surface.layout-narrow {
+  --js-bg-mask: radial-gradient(280% 92% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+.atrium-hero-surface.layout-compact {
+  --js-bg-mask: radial-gradient(340% 90% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+/* 极窄窗：与 .atrium.layout-tiny 同一套遮罩，否则背景两端会被淡掉、
+ * 看起来像「背景缩在左边、右边露白」。 */
+.atrium-hero-surface.layout-tiny {
+  --js-bg-mask: radial-gradient(620% 92% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.72) 80%, rgba(0,0,0,.5) 92%, transparent 100%);
+}
+/* ::before 与 .js-home-video-shell 的宽高都取自 --atrium-hero-h，
+ * 不再需要按 layout 变体单独写高度。 */
+
+.atrium .js-hero {
+  position: relative;
+  /* 与背景同高（JS 写入的 --atrium-hero-h），标题始终贴在背景下沿。 */
+  height: var(--atrium-hero-h, 300px);
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  /* 左右留 0：横向 gutter 由 .atrium 的 --atrium-page-gutter 统一给，
+   * 这里再留会在容器边距上叠一层。 */
+  padding: 54px 0 60px;
+}
+.atrium .js-hero-title { max-width: 66%; }
+.atrium .js-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* 光学补偿（实测）：68px 汉字「工」的墨迹比盒子右移 1px，11px 大写 J 几乎贴盒。
+   * 不补的话说明文字会比标题首字突出 1px，看起来「往前超出去」。
+   * tiny 档标题 34px，字面留白只有半个像素，给 0.5px 即可。 */
+  padding-left: 1px;
+}
+.atrium.layout-tiny .js-kicker-row { padding-left: .5px; }
+.atrium .js-kicker {
+  color: rgba(255,255,255,.82);
+  font-size: 11px;
+  letter-spacing: .22em;
+  font-weight: 720;
+}
+.atrium .js-hero h1 {
+  margin: 10px 0 0;
+  color: var(--atrium-white);
+  font-size: 64px;
+  line-height: .96;
+  letter-spacing: -.06em;
+  font-weight: 760;
+}
+.atrium .js-hero-date {
+  position: absolute;
+  top: 44px;
+  /* 右缘由容器 gutter 决定。 */
+  right: 0;
+  text-align: right;
+  color: var(--atrium-white);
+}
+.atrium .js-date-day {
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 720;
+  letter-spacing: -.05em;
+}
+.atrium .js-date-meta {
+  margin-top: 7px;
+  color: rgba(255,255,255,.78);
+  font-size: 11px;
+}
+
+.atrium .js-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: -30px;
+  /* 横向边距归零：与 hero 同一条 gutter（.atrium 的 padding）。 */
+  padding: 0;
+  position: relative;
+  z-index: 2;
+}
+.atrium .js-action {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  flex-direction: row;
+  align-items: center !important;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 14px;
+  line-height: 1 !important;
+  border-radius: 12px;
+  border: 1px solid var(--js-border);
+  background: color-mix(in srgb, var(--background-primary) 93%, transparent);
+  color: var(--text-normal);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--js-shadow);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease;
+}
+.atrium .js-action:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--interactive-accent) 30%, var(--js-border)); }
+.atrium .js-action.primary { background: var(--interactive-accent); color: var(--text-on-accent); border-color: transparent; }
+.atrium .js-action.small { height: 36px; min-height: 36px; padding: 0 12px; font-size: 12.5px; }
+.atrium .js-action.is-glass {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--atrium-white);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+  backdrop-filter: blur(5px) saturate(1.05);
+  -webkit-backdrop-filter: blur(5px) saturate(1.05);
+}
+.atrium .js-action.is-glass:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: none;
+}
+.atrium.is-hero-dark .js-action.is-glass {
+  background: rgba(28, 33, 38, 0.04);
+  color: var(--atrium-ink);
+  text-shadow: none;
+  border: 1px solid rgba(28, 33, 38, 0.14);
+}
+.atrium.is-hero-dark .js-action.is-glass:hover {
+  background: rgba(28, 33, 38, 0.08);
+  border-color: rgba(28, 33, 38, 0.2);
+  box-shadow: none;
+}
+.atrium .js-target-editor .js-action,
+.atrium .js-target-editor input,
+.atrium .js-target-editor .atrium-date-field {
+  height: 36px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+/* 新建 / 在这里新建 / 添加：通透墨晕，加深主题色叠层 */
+.atrium .js-actions .js-action.primary,
+.atrium .js-layer-actions .js-action.primary,
+.atrium .js-target-editor .js-action.primary {
+  overflow: hidden;
+  background:
+    radial-gradient(140% 120% at 18% 30%,
+      color-mix(in oklch, var(--interactive-accent) 72%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 42%, transparent) 42%,
+      transparent 72%),
+    radial-gradient(120% 100% at 86% 78%,
+      color-mix(in oklch, var(--interactive-accent) 48%, transparent) 0%,
+      transparent 68%),
+    linear-gradient(180deg,
+      color-mix(in oklch, var(--interactive-accent) 58%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 46%, transparent) 100%),
+    linear-gradient(180deg,
+      color-mix(in oklch, white 14%, transparent) 0%,
+      color-mix(in oklch, white 6%, transparent) 100%);
+  color: var(--atrium-white);
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 3px color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  backdrop-filter: blur(16px) saturate(1.05);
+  -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+.atrium .js-actions .js-action.primary:hover,
+.atrium .js-layer-actions .js-action.primary:hover,
+.atrium .js-target-editor .js-action.primary:hover {
+  background:
+    radial-gradient(140% 120% at 18% 30%,
+      color-mix(in oklch, var(--interactive-accent) 82%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 50%, transparent) 44%,
+      transparent 74%),
+    radial-gradient(120% 100% at 86% 78%,
+      color-mix(in oklch, var(--interactive-accent) 56%, transparent) 0%,
+      transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in oklch, var(--interactive-accent) 66%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 54%, transparent) 100%),
+    linear-gradient(180deg,
+      color-mix(in oklch, white 16%, transparent) 0%,
+      color-mix(in oklch, white 8%, transparent) 100%);
+  color: var(--atrium-white);
+  border-color: color-mix(in srgb, var(--interactive-accent) 42%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 3px 10px color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
+.atrium .js-icon { display: inline-flex; width: 15px; height: 15px; flex: 0 0 auto; }
+.atrium .js-action > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1em;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+}
+.atrium .js-action > .js-icon {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 1em;
+  overflow: hidden;
+}
+.atrium .js-action > .js-icon svg {
+  display: block;
+  width: 1em !important;
+  height: 1em !important;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+.atrium .js-action > .js-icon.is-plus svg,
+.atrium .js-action > .js-icon svg.lucide-plus {
+  stroke-width: 2.75 !important;
+}
+
+/* Five core portals always remain on one row. */
+.atrium .js-portals {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+  padding: 0;
+  align-items: stretch;
+}
+.atrium .js-portal {
+  appearance: none;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 132px !important;
+  padding: 16px !important;
+  border-radius: 17px;
+  border: 1px solid var(--js-border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--background-primary) 98%, transparent), color-mix(in srgb, var(--background-secondary) 90%, transparent));
+  color: var(--text-normal);
+  box-shadow: var(--js-shadow);
+  cursor: pointer;
+  overflow: hidden !important;
+  font: inherit !important;
+  transition: transform .14s ease, border-color .14s ease;
+}
+.atrium .js-portal:hover,
+.atrium .js-portal:focus-visible { transform: translateY(-2px); border-color: color-mix(in srgb, var(--interactive-accent) 34%, var(--js-border)); outline: none; }
+.atrium .js-portal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--interactive-accent) 9%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+}
+.atrium .js-portal-title {
+  width: 100%;
+  margin-top: 13px;
+  font-size: 17px;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.atrium .js-portal-meta {
+  width: 100%;
+  margin-top: 7px;
+  color: var(--js-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.atrium .js-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, .95fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding: 0;
+  align-items: stretch;
+}
+.atrium .js-card {
+  min-width: 0;
+  padding: 15px;
+  border-radius: 17px;
+  border: 1px solid var(--js-border);
+  background: var(--js-card);
+  box-shadow: var(--js-shadow);
+  box-sizing: border-box;
+}
+.atrium .js-card.span-8,
+.atrium .js-card.span-4 { grid-column: auto; height: 100%; align-self: stretch; }
+.atrium .js-card.span-12 { grid-column: 1 / -1 !important; width: 100% !important; height: auto !important; align-self: start !important; }
+.atrium .js-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.atrium .js-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--interactive-accent);
+  font-size: 16px !important; /* fixed: 目标计划 / 最近工作 / 附件维护 */
+  font-weight: 720;
+}
+.atrium .js-card-title .js-icon,
+.atrium .js-card-title svg { color: var(--interactive-accent); stroke: currentColor; }
+.atrium .js-card-head-action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--interactive-accent);
+  box-shadow: none;
+}
+.atrium .js-card-head-action:hover { background: color-mix(in srgb, var(--interactive-accent) 10%, transparent); }
+.atrium .js-card-head-action svg { width: 15px; height: 15px; }
+
+/* Goal planner */
+.atrium .js-target-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.atrium .js-target-editor input {
+  min-width: 0;
+  min-height: 36px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  border: 1px solid var(--js-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  padding: 0 11px;
+  font: inherit;
+  font-size: 12.5px;
+}
+.atrium .js-goal-date-input { color: var(--text-muted); }
+.atrium .js-target-list {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+}
+.atrium .js-target-list .js-empty { padding: 3px 0 1px; }
+.atrium .js-task-row,
+.atrium .js-list-row { border-top: 1px solid color-mix(in srgb, var(--text-normal) 8%, transparent); }
+.atrium .js-task-row:first-child,
+.atrium .js-list-row:first-child { border-top: 0; }
+.atrium .js-task-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 7px 2px;
+  outline: none;
+}
+.atrium .js-task-row:focus-visible { border-radius: 9px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+.atrium .js-task-check { flex: 0 0 auto; margin: 0 !important; accent-color: var(--interactive-accent); }
+.atrium .js-task-text { flex: 1 1 auto; min-width: 0; cursor: default; }
+/* Home body: ~13px at 16px base; still follows Ctrl+wheel */
+.atrium .js-row-title {
+  font-size: calc(var(--font-text-size, 16px) * 0.8125);
+  font-weight: 650;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+}
+.atrium .js-row-meta,
+.atrium .js-empty {
+  color: var(--js-muted);
+  font-size: calc(var(--font-text-size, 16px) * 0.66);
+  line-height: 1.5;
+}
+.atrium .js-goal-due {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: calc(var(--font-text-size, 16px) * 0.625);
+  line-height: 1.3;
+}
+.atrium .js-goal-due.overdue { color: var(--text-error); }
+.atrium .js-goal-due-icon { display: inline-flex; width: 11px; height: 11px; }
+.atrium .js-goal-due-icon svg { width: 11px; height: 11px; }
+.atrium .js-task-row.completed .js-row-title { color: var(--text-muted); opacity: .70; text-decoration: line-through; text-decoration-thickness: 1px; }
+.atrium .js-task-row.completed .js-goal-due { opacity: .62; }
+.atrium .js-task-actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; opacity: 0; transition: opacity .12s ease; }
+.atrium .js-task-row:hover .js-task-actions,
+.atrium .js-task-row:focus-within .js-task-actions,
+.atrium .js-task-row:focus .js-task-actions { opacity: 1; }
+.atrium .js-task-icon-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  box-shadow: none !important;
+}
+.atrium .js-task-icon-btn:hover { background: color-mix(in srgb, var(--interactive-accent) 9%, transparent) !important; color: var(--interactive-accent) !important; }
+.atrium .js-task-icon-btn svg { width: 14px; height: 14px; }
+/* Do not force a grab/hand cursor: leave pointer rendering to the OS/browser context. */
+.atrium .js-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  flex: 0 0 24px;
+  color: color-mix(in srgb, var(--text-normal) 36%, transparent);
+  cursor: auto !important;
+  user-select: none;
+}
+.atrium .js-drag-handle:active { cursor: auto !important; color: var(--interactive-accent); }
+.atrium .js-drag-handle svg { width: 15px; height: 15px; }
+.atrium .js-task-row.dragging { opacity: .42; }
+.atrium .js-task-row.drop-before::before,
+.atrium .js-task-row.drop-after::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  pointer-events: none;
+}
+.atrium .js-task-row.drop-before::before { top: -1px; }
+.atrium .js-task-row.drop-after::after { bottom: -1px; }
+
+.atrium .js-list-row { padding: 10px 12px; margin: 0 -4px; }
+.atrium .js-list-row.clickable {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.atrium .js-list-row.clickable:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+}
+.atrium .js-inline-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.atrium .js-inline-actions .js-action.is-end { margin-left: auto; }
+@media (max-width: 520px) {
+  .atrium .js-inline-actions .js-action.is-end { margin-left: 0; }
+}
+
+/* ResizeObserver-driven layouts: responds to the actual Home pane width. */
+
+/* Wide panes: restore the approved desktop-sized dashboard. */
+/* 宽度与左右内边距统一由 .atrium 基类 + --atrium-page-column 控制，
+ * 这里不再重复写 width / padding-left / padding-right，避免和通边规则打架。 */
+/* hero 高度取自 --atrium-hero-h，这里只保留内边距微调。 */
+.atrium.layout-wide .js-hero { padding: 54px 0 60px; }
+.atrium.layout-wide .js-hero h1 { font-size: 64px; }
+.atrium.layout-wide .js-date-day { font-size: 38px; }
+.atrium.layout-wide .js-portals { gap: 12px; }
+.atrium.layout-wide .js-portal { min-height: 132px !important; padding: 16px !important; }
+.atrium.layout-wide .js-portal-icon { width: 38px; height: 38px; flex-basis: 38px; }
+.atrium.layout-wide .js-portal-title { margin-top: 13px; font-size: 17px; }
+.atrium.layout-wide .js-portal-meta { margin-top: 7px; font-size: 11px; }
+.atrium.layout-wide .js-grid { grid-template-columns: minmax(0, 2fr) minmax(260px, .95fr); }
+.atrium.layout-wide .js-target-editor { grid-template-columns: minmax(0, 1fr) 190px auto; }
+
+.atrium.layout-medium {
+  /* 左右 gutter 交给基类的 --atrium-page-column 推导，这里不再覆盖。 */
+  /* Keep the same soft bottom arc as wide by flattening the radial for shorter widths */
+  --js-bg-mask: radial-gradient(210% 96% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+/* hero 高度取自 --atrium-hero-h，这里只保留内边距微调。 */
+.atrium.layout-medium .js-hero { padding: 48px 0 57px; }
+.atrium.layout-medium .js-hero h1 { font-size: 56px; }
+.atrium.layout-medium .js-hero-date { top: 39px; right: 0; }
+.atrium.layout-medium .js-portals { gap: 9px; }
+.atrium.layout-medium .js-portal { min-height: 116px !important; padding: 13px !important; border-radius: 15px; }
+.atrium.layout-medium .js-portal-icon { width: 34px; height: 34px; flex-basis: 34px; }
+.atrium.layout-medium .js-portal-title { margin-top: 10px; font-size: 14px; }
+.atrium.layout-medium .js-portal-meta { margin-top: 5px; font-size: 10px; }
+.atrium.layout-medium .js-grid { grid-template-columns: minmax(0, 1.75fr) minmax(225px, .9fr); }
+.atrium.layout-medium .js-target-editor { grid-template-columns: minmax(0, 1fr) 170px auto; }
+
+.atrium.layout-narrow {
+  /* 左右 gutter 交给基类推导。 */
+  --js-bg-mask: radial-gradient(280% 92% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+/* 高度取自 --atrium-hero-h，窄窗不再单独覆盖。 */
+/* hero 高度取自 --atrium-hero-h，这里只保留内边距微调。 */
+.atrium.layout-narrow .js-hero { padding: 44px 0 54px; }
+.atrium.layout-narrow .js-hero h1 { font-size: 50px; }
+.atrium.layout-narrow .js-hero-date { top: 34px; right: 0; }
+.atrium.layout-narrow .js-date-day { font-size: 32px; }
+.atrium.layout-narrow .js-action { min-height: 34px; padding: 0 10px; gap: 6px; font-size: 11px; }
+.atrium.layout-narrow .js-portals { gap: 6px; margin-top: 13px; }
+.atrium.layout-narrow .js-portal { min-height: 98px !important; padding: 9px !important; border-radius: 13px; }
+.atrium.layout-narrow .js-portal-icon { width: 29px; height: 29px; flex-basis: 29px; border-radius: 9px; }
+.atrium.layout-narrow .js-portal-title { margin-top: 7px; font-size: 11.5px; line-height: 1.1; }
+.atrium.layout-narrow .js-portal-meta { margin-top: 4px; font-size: 8.5px; line-height: 1.15; }
+.atrium.layout-narrow .js-grid { grid-template-columns: minmax(0, 1.65fr) minmax(190px, .85fr); gap: 9px; }
+.atrium.layout-narrow .js-card { padding: 13px; border-radius: 15px; }
+.atrium.layout-narrow .js-target-editor { grid-template-columns: minmax(0, 1fr) 145px auto; gap: 6px; }
+.atrium.layout-narrow .js-target-editor input { font-size: 11.5px; padding: 0 9px; }
+.atrium.layout-narrow .js-target-list { max-height: 270px; }
+
+/* 极窄窗（< 460px）：窗口被压到手机宽度时，297%/340% 的椭圆遮罩在这么窄的
+ * 画布上仍然把左右两端淡掉，看起来像「背景缩成一条、右边空出来」。
+ * 把椭圆拉到接近矩形，让边缘也保持不透明，背景才能铺满整幅。 */
+.atrium.layout-tiny {
+  --js-bg-mask: radial-gradient(620% 92% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.9) 60%, rgba(0,0,0,.72) 80%, rgba(0,0,0,.5) 92%, transparent 100%);
+}
+
+.atrium.layout-compact {
+  /* 左右 gutter 交给基类推导。 */
+  --js-bg-mask: radial-gradient(340% 90% at 50% 0%, var(--atrium-black) 0%, var(--atrium-black) 34%, rgba(0,0,0,.78) 52%, rgba(0,0,0,.4) 70%, rgba(0,0,0,.12) 86%, transparent 100%);
+}
+/* 高度取自 --atrium-hero-h，紧凑窗不再单独覆盖。 */
+/* hero 高度取自 --atrium-hero-h，这里只保留内边距微调。 */
+.atrium.layout-compact .js-hero { padding: 42px 0 52px; }
+.atrium.layout-compact .js-hero-title { max-width: 68%; }
+.atrium.layout-compact .js-hero h1 { font-size: 48px; }
+.atrium.layout-compact .js-kicker { font-size: 9px; }
+.atrium.layout-compact .js-hero-date { top: 29px; right: 0; }
+.atrium.layout-compact .js-date-day { font-size: 28px; }
+.atrium.layout-compact .js-date-meta { font-size: 9px; }
+.atrium.layout-compact .js-actions { gap: 6px; }
+.atrium.layout-compact .js-action { min-height: 33px; padding: 0 9px; gap: 5px; font-size: 10.5px; }
+.atrium.layout-compact .js-portals { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; margin-top: 11px; }
+.atrium.layout-compact .js-portal { min-height: 92px !important; padding: 8px !important; border-radius: 12px; }
+.atrium.layout-compact .js-portal-icon { width: 25px; height: 25px; flex-basis: 25px; border-radius: 8px; }
+.atrium.layout-compact .js-portal-title { margin-top: 6px; font-size: 10.5px; line-height: 1.08; }
+.atrium.layout-compact .js-portal-meta { margin-top: 4px; font-size: 8.5px; line-height: 1.15; }
+.atrium.layout-compact .js-grid { grid-template-columns: 1fr; gap: 9px; }
+.atrium.layout-compact .js-card.span-8,
+.atrium.layout-compact .js-card.span-4,
+.atrium.layout-compact .js-card.span-12 { grid-column: 1 !important; height: auto !important; }
+.atrium.layout-compact .js-card { padding: 12px; border-radius: 14px; }
+.atrium.layout-compact .js-target-editor { grid-template-columns: minmax(0, 1fr) auto; }
+.atrium.layout-compact .js-goal-date-input { grid-column: 1 / -1; grid-row: 2; }
+.atrium.layout-compact .js-target-list { max-height: 240px; }
+
+/* 极窄窗（< 460px）：窗口压到手机宽度时，48px 标题 + 28px 日期仍会互相挤压，
+ * 撑出横向溢出后背景只铺到容器宽、右侧露白。这里把 hero 再收一档。 */
+.atrium.layout-tiny .js-hero { padding: 32px 0 40px; }
+.atrium.layout-tiny .js-hero-title { max-width: 60%; }
+.atrium.layout-tiny .js-hero h1 { font-size: 34px; letter-spacing: -.04em; }
+.atrium.layout-tiny .js-kicker { font-size: 8.5px; letter-spacing: .14em; }
+.atrium.layout-tiny .js-hero-date { top: 22px; right: 0; }
+.atrium.layout-tiny .js-date-day { font-size: 22px; }
+.atrium.layout-tiny .js-date-meta { margin-top: 4px; font-size: 8.5px; }
+
+/* Modal styles */
+.atrium-goal-edit-modal label { display: block; margin-top: 13px; margin-bottom: 6px; font-size: 12px; color: var(--text-muted); }
+.atrium-goal-edit-modal > input { width: 100%; box-sizing: border-box; }
+.atrium-modal-hint { margin-top: 10px; color: var(--text-muted); font-size: 13px; line-height: 1.6; font-family: var(--font-interface); }
+.atrium-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* 对话框底栏：并排按钮悬停都轻轻抬起，底色不变。 */
+.atrium-modal-actions button,
+.atrium-crop-actions button {
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+
+@media (hover: hover) {
+  .atrium-modal-actions button:hover,
+  .atrium-crop-actions button:hover {
+    transform: translateY(-1px);
+    background-color: var(--interactive-normal);
+    box-shadow: var(--input-shadow), 0 4px 10px rgba(0, 0, 0, .16);
+  }
+
+  .atrium-modal-actions button.mod-cta:hover,
+  .atrium-crop-actions button.mod-cta:hover {
+    background-color: var(--interactive-accent);
+  }
+
+  .atrium-modal-actions button.mod-warning:hover {
+    background-color: var(--background-modifier-error);
+  }
+}
+.atrium-history-list { margin-top: 14px; max-height: 420px; overflow: auto; }
+.atrium-history-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--background-modifier-border); }
+.atrium-history-row:first-child { border-top: 0; }
+.atrium-history-body { flex: 1; min-width: 0; }
+.atrium-history-title { font-weight: 650; overflow-wrap: anywhere; }
+.atrium-history-meta { margin-top: 4px; color: var(--text-muted); font-size: 11px; }
+.atrium-history-restore { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.atrium-history-restore svg { width: 14px; height: 14px; }
+.atrium-history-empty { margin-top: 18px; color: var(--text-muted); }
+
+/* ===== 2026-09-03 Dashboard refinement: full-pane, stable responsive layout ===== */
+.workspace-leaf:has(.atrium) .view-content,
+.markdown-reading-view:has(.atrium),
+.markdown-preview-view:has(.atrium),
+.markdown-preview-view:has(.atrium) .markdown-rendered,
+.markdown-preview-view:has(.atrium) .markdown-preview-sizer,
+.markdown-preview-view:has(.atrium) .markdown-preview-section,
+.markdown-preview-view:has(.atrium) .markdown-preview-section > div:has(.atrium) {
+  --file-line-width: 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* 容器宽度已由 .atrium 基类 + --atrium-page-column 统一控制，
+ * 这条旧的固定 1500px 上限会覆盖通边规则，故删除。 */
+
+.atrium .js-hero h1 {
+  letter-spacing: .055em !important;
+}
+
+.atrium .js-date-meta {
+  letter-spacing: .08em;
+  opacity: .92;
+}
+
+/* Use system cursor behavior for drag affordance; no forced hand/grab cursor. */
+.atrium .js-drag-handle,
+.atrium .js-drag-handle:active {
+  cursor: inherit !important;
+}
+
+/* Custom date/time field. */
+.atrium-date-field {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 11px;
+  background: var(--background-primary);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.atrium-date-field:focus-within {
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-modifier-border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+.atrium-date-field-main,
+.atrium-date-field-clear {
+  appearance: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+}
+.atrium-date-field-main {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px;
+  padding: 0 10px !important;
+}
+.atrium-date-field.has-value .atrium-date-field-main { color: var(--text-normal) !important; }
+.atrium-date-field-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+.atrium-date-field-clear {
+  width: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+}
+.atrium-date-field-clear:hover { color: var(--interactive-accent) !important; }
+.atrium-date-field svg { width: 14px; height: 14px; }
+
+.atrium .js-target-editor {
+  grid-template-columns: minmax(0, 1fr) 205px auto !important;
+}
+.atrium .js-goal-date-host { min-width: 0; width: 100%; }
+
+/* Compact date popover, matching the TodoPane input-bar picker. */
+.atrium-date-popover {
+  position: fixed;
+  z-index: 10000;
+  box-sizing: border-box;
+  width: 220px;
+  padding: 9px 8px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 9px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+}
+.atrium-date-popover-head {
+  display: grid;
+  grid-template-columns: 25px 1fr 25px;
+  align-items: center;
+  height: 26px;
+  margin-bottom: 2px;
+}
+.atrium-date-nav {
+  width: 25px !important;
+  height: 25px !important;
+  min-width: 25px !important;
+  min-height: 25px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-muted) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+}
+.atrium-date-nav:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent) !important;
+  color: var(--text-normal) !important;
+}
+.atrium-date-month-label {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--interactive-accent);
+}
+.atrium-date-weekdays,
+.atrium-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 23px);
+  justify-content: center;
+  gap: 0;
+}
+.atrium-date-weekdays {
+  height: 23px;
+  align-items: center;
+  color: var(--text-faint);
+  font-size: 10px;
+  text-align: center;
+}
+.atrium-date-day {
+  appearance: none;
+  width: 23px !important;
+  height: 23px !important;
+  min-width: 23px !important;
+  min-height: 23px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  background: transparent !important;
+  color: var(--text-normal) !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  line-height: 23px !important;
+}
+.atrium-date-day:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, transparent) !important;
+}
+.atrium-date-day.is-outside { color: var(--text-faint) !important; }
+.atrium-date-day.is-today {
+  background: color-mix(in srgb, var(--interactive-accent) 16%, transparent) !important;
+}
+.atrium-date-day.is-selected,
+.atrium-date-day.is-selected:hover {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+  font-weight: 650;
+}
+.atrium-date-remind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 27px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.atrium-date-switch {
+  position: relative;
+  width: 28px !important;
+  height: 16px !important;
+  min-width: 28px !important;
+  min-height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: #c8cdd3 !important;
+  box-shadow: none !important;
+}
+.atrium-date-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+}
+.atrium-date-switch.is-on { background: var(--interactive-accent) !important; }
+.atrium-date-switch.is-on::after { left: 14px; }
+.atrium-time-wheels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.atrium-time-wheels.is-off { opacity: .4; pointer-events: none; }
+.atrium-time-wheel {
+  width: 36px;
+  height: 61px;
+  display: grid;
+  grid-template-rows: 18px 25px 18px;
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  background: var(--background-primary);
+}
+.atrium-time-wheel-adjacent {
+  appearance: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-faint) !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  line-height: 18px !important;
+}
+.atrium-time-wheel input {
+  width: 100% !important;
+  height: 25px !important;
+  min-height: 25px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--background-modifier-border) !important;
+  border-bottom: 1px solid var(--background-modifier-border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--text-normal) !important;
+  box-shadow: none !important;
+  text-align: center;
+  font-size: 13px !important;
+  font-weight: 650;
+}
+.atrium-time-wheel input:disabled { color: var(--text-faint) !important; }
+.atrium-time-colon {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.atrium-date-popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin-top: 4px;
+}
+.atrium-date-actions-left,
+.atrium-date-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.atrium-date-text-btn {
+  min-height: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+  padding: 0 6px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-muted) !important;
+  font-size: 11px !important;
+}
+.atrium-date-text-btn:hover {
+  background: color-mix(in srgb, var(--interactive-accent) 8%, transparent) !important;
+  color: var(--text-normal) !important;
+}
+.atrium-date-confirm {
+  color: var(--interactive-accent) !important;
+  font-weight: 650;
+}
+
+/* Goal record modals: remove the mysterious blank header space. */
+.atrium-goal-history-shell,
+.atrium-goal-edit-shell,
+.atrium-confirm-shell,
+.atrium-attach-report-shell,
+.atrium-pick-shell,
+.atrium-title-shell,
+.modal.atrium-dialog {
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 24%, var(--background-modifier-border));
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 12px 16px 16px !important;
+  box-sizing: border-box;
+}
+.atrium-goal-history-shell .modal-content,
+.atrium-goal-edit-shell .modal-content,
+.atrium-confirm-shell .modal-content,
+.atrium-attach-report-shell .modal-content,
+.atrium-pick-shell .modal-content,
+.atrium-title-shell .modal-content,
+.modal.atrium-dialog .modal-content {
+  padding: 14px 0 0 !important;
+  margin: 0 !important;
+}
+.modal.atrium-title-shell {
+  width: min(440px, calc(100vw - 48px));
+}
+.modal.atrium-confirm-shell {
+  width: min(420px, calc(100vw - 48px));
+}
+.modal.atrium-path-shell {
+  width: min(470px, calc(100vw - 48px));
+}
+.atrium-confirm-modal .atrium-modal-hint {
+  margin-top: 0;
+  color: var(--text-normal);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.atrium-title-modal .atrium-modal-text-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 2px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: none;
+  outline: none;
+}
+.atrium-title-modal .atrium-modal-text-input:focus,
+.atrium-title-modal .atrium-modal-text-input:focus-visible {
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: none;
+  outline: none;
+}
+.atrium-title-modal .atrium-modal-actions {
+  margin-top: 18px;
+  margin-bottom: 0;
+  padding: 0;
+}
+.modal.atrium-pick-shell {
+  width: min(var(--atrium-pick-w, 560px), calc(100vw - 48px)) !important;
+  max-width: calc(100vw - 48px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  transition: width .16s ease;
+}
+.modal.atrium-pick-shell .modal-content {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding-top: 12px !important;
+}
+.modal.atrium-attach-report-shell {
+  width: min(560px, calc(100vw - 48px));
+}
+.atrium-attach-report-modal .atrium-modal-hint {
+  margin-top: 0;
+}
+.atrium-attach-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.atrium-attach-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--background-secondary) 72%, transparent);
+}
+.atrium-attach-stat-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.atrium-attach-stat-value {
+  color: var(--text-normal);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.atrium-attach-time {
+  margin-top: 12px;
+  margin-bottom: 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.atrium-attach-report-modal .atrium-modal-hint + .atrium-attach-time {
+  margin-top: 12px;
+}
+.atrium-attach-report-modal > .atrium-attach-time:first-child {
+  margin-top: 0;
+}
+.atrium-attach-section {
+  margin-top: 16px;
+}
+.atrium-attach-section-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.atrium-attach-section-title {
+  margin: 0;
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.atrium-attach-section-sep {
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.atrium-attach-section-tip {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.atrium-attach-fold {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-secondary);
+}
+.atrium-attach-fold[open] {
+  background: var(--background-primary);
+}
+.atrium-attach-fold-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 10px;
+  color: var(--text-normal);
+}
+.atrium-attach-fold-head::-webkit-details-marker { display: none; }
+.atrium-attach-fold-head:hover { background: var(--background-modifier-hover); }
+.atrium-attach-fold-head:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: -2px;
+}
+.atrium-attach-fold-chevron {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-left: 5px solid currentColor;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  color: var(--text-faint);
+  transition: transform 120ms ease;
+}
+.atrium-attach-fold[open] .atrium-attach-fold-chevron { transform: rotate(90deg); }
+.atrium-attach-fold-count {
+  flex: 0 0 auto;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+}
+.atrium-attach-fold-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.atrium-attach-empty {
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.atrium-attach-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+}
+.atrium-attach-list.is-tall { max-height: 260px; }
+.atrium-attach-row.is-select {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+}
+.atrium-attach-row.is-select input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+}
+.atrium-attach-row.is-select:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 30%, var(--background-modifier-border));
+}
+.atrium-attach-row {
+  padding: 8px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.atrium-attach-row.is-broken {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.atrium-attach-row-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.atrium-attach-row-source {
+  color: var(--text-normal);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.atrium-attach-row-target {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.atrium-attach-open {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.atrium-attach-report-modal .atrium-modal-actions {
+  margin-top: 18px;
+}
+.modal-container:has(.atrium-attach-report-shell).is-parked {
+  display: none !important;
+}
+.atrium-modal-text-input { width: 100%; box-sizing: border-box; }
+.atrium-modal-date-host { width: 100%; }
+.atrium-history-tabs {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.atrium-history-tabs button {
+  min-height: 34px;
+  border-radius: 10px;
+}
+.atrium-history-tabs button.is-active {
+  background: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
+  color: var(--interactive-accent);
+  border-color: color-mix(in srgb, var(--interactive-accent) 26%, var(--background-modifier-border));
+}
+.atrium-history-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.atrium-history-delete,
+.atrium-history-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.atrium-history-delete { color: var(--text-error); }
+
+/* Dynamic area landing pages. */
+.atrium-area-dashboard {
+  width: min(980px, calc(100% - 32px));
+  margin: 28px auto 60px;
+  color: var(--text-normal);
+}
+.atrium-area-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0 20px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.atrium-area-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+  color: var(--interactive-accent);
+}
+.atrium-area-head h1 { margin: 0; font-size: 28px; }
+.atrium-area-head-meta { margin-top: 5px; color: var(--text-muted); font-size: 12px; }
+.atrium-area-section { margin-top: 24px; }
+.atrium-area-section h2 { margin: 0 0 9px; font-size: 14px; color: var(--interactive-accent); }
+.atrium-area-list {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--background-primary);
+}
+.atrium-area-row {
+  padding: 11px 14px;
+  border-top: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+}
+.atrium-area-row-title { font-size: 13px; font-weight: 650; }
+.atrium-area-row-meta { margin-top: 3px; color: var(--text-muted); font-size: 10.5px; }
+.atrium-area-empty { color: var(--text-muted); font-size: 12px; padding: 12px 0; }
+
+/* Wide dashboard fills the available pane instead of staying visually tiny. */
+.atrium.layout-wide .js-hero { height: 320px; }
+.atrium.layout-wide .js-hero h1 { font-size: 68px; }
+.atrium.layout-wide .js-portals { gap: 13px; }
+.atrium.layout-wide .js-portal { min-height: 136px !important; }
+.atrium.layout-wide .js-grid { grid-template-columns: minmax(0, 2.1fr) minmax(300px, .95fr); }
+
+/* Medium/narrow: keep the same structure, reduce spacing only. */
+.atrium.layout-medium .js-target-editor { grid-template-columns: minmax(0, 1fr) 190px auto !important; }
+.atrium.layout-narrow .js-target-editor { grid-template-columns: minmax(0, 1fr) 170px auto !important; }
+.atrium.layout-compact .js-target-editor {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+.atrium.layout-compact .js-goal-date-host {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* ===== 2026-09-03 dashboard usability refinement ===== */
+/* Portal statistics: explicit overview instead of one vague number. */
+.atrium .js-portal-stats {
+  width: 100%;
+  margin-top: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  color: var(--js-muted);
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+.atrium .js-portal-stats span {
+  white-space: nowrap;
+}
+.atrium .js-portal-stats span.is-total {
+  color: var(--text-normal);
+  font-weight: 620;
+}
+.atrium.layout-narrow .js-portal-stats,
+.atrium.layout-compact .js-portal-stats {
+  gap: 3px 5px;
+  font-size: 8.5px;
+}
+
+/* The generated area pages are ordinary Markdown so they can never render as a blank custom view. */
+.atrium-area-page .metadata-container,
+.atrium-area-page .inline-title {
+  display: none !important;
+}
+.atrium-area-page .markdown-preview-sizer,
+.atrium-area-page .markdown-preview-section {
+  max-width: 920px !important;
+  width: min(920px, calc(100% - 36px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.atrium-area-page h1 {
+  margin-top: 18px;
+  margin-bottom: 10px;
+  letter-spacing: .02em;
+}
+.atrium-area-page h2 {
+  margin-top: 26px;
+  color: var(--interactive-accent);
+  font-size: 16px;
+}
+.atrium-area-page blockquote {
+  margin: 0 0 18px;
+  padding: 10px 13px;
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
+  color: var(--text-muted);
+}
+
+/* Goal history uses the same compact visual density as create/edit modals. */
+.atrium-goal-history-shell {
+  width: min(520px, calc(100vw - 32px)) !important;
+  max-width: 520px !important;
+}
+.atrium-goal-history-modal .atrium-modal-hint {
+  margin-top: 0;
+}
+.atrium-history-tabs {
+  margin-top: 12px !important;
+}
+
+/* 2026-09-03: robust plugin-rendered area landing pages. */
+.markdown-preview-view:has(.atrium-area-dashboard) .markdown-preview-sizer,
+.markdown-preview-view:has(.atrium-area-dashboard) .markdown-preview-section {
+  max-width: none !important;
+  width: 100% !important;
+}
+.markdown-preview-view:has(.atrium-area-dashboard) .inline-title,
+.markdown-preview-view:has(.atrium-area-dashboard) .metadata-container {
+  display: none !important;
+}
+.atrium-area-dashboard {
+  width: min(1040px, calc(100% - 48px));
+  margin: 34px auto 72px;
+  color: var(--text-normal);
+}
+.atrium-area-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.atrium-area-head-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.atrium-area-head-text { min-width: 0; }
+.atrium-area-head-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 18%, var(--background-modifier-border));
+  color: var(--interactive-accent);
+}
+.atrium-area-head-icon svg { width: 22px; height: 22px; }
+.atrium-area-head h1 {
+  margin: 0 !important;
+  font-size: 28px !important;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+.atrium-area-head-meta {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.atrium-area-action { flex: 0 0 auto; }
+.atrium-area-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.atrium-area-stat {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--background-primary) 96%, var(--background-secondary));
+}
+.atrium-area-stat.is-total {
+  border-color: color-mix(in srgb, var(--interactive-accent) 22%, var(--background-modifier-border));
+  background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
+}
+.atrium-area-stat-label {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.atrium-area-stat-value {
+  display: inline-block;
+  margin-top: 5px;
+  color: var(--interactive-accent);
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1;
+}
+.atrium-area-stat-unit {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.atrium-area-section { margin-top: 25px; }
+.atrium-area-section h2 {
+  margin: 0 0 9px !important;
+  color: var(--interactive-accent) !important;
+  font-size: 14px !important;
+  line-height: 1.4;
+}
+.atrium-area-list {
+  overflow: hidden;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  background: var(--background-primary);
+}
+.atrium-area-row {
+  padding: 12px 14px;
+  border-top: 1px solid var(--background-modifier-border);
+  cursor: pointer;
+  transition: background .12s ease;
+}
+.atrium-area-row:first-child { border-top: 0; }
+.atrium-area-row:hover { background: color-mix(in srgb, var(--interactive-accent) 5%, transparent); }
+.atrium-area-row-title { font-size: 13px; font-weight: 650; line-height: 1.4; }
+.atrium-area-row-meta { margin-top: 3px; color: var(--text-muted); font-size: 10.5px; line-height: 1.45; }
+.atrium-area-empty {
+  padding: 13px 14px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 12px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.atrium-area-error {
+  width: min(720px, calc(100% - 40px));
+  margin: 40px auto;
+  padding: 16px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  color: var(--text-muted);
+}
+@media (max-width: 760px) {
+  .atrium-area-dashboard { width: calc(100% - 24px); margin-top: 22px; }
+  .atrium-area-head { align-items: flex-start; }
+  .atrium-area-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .atrium-area-head { flex-direction: column; }
+  .atrium-area-summary { grid-template-columns: 1fr; }
+}
+.atrium-area-dashboard .js-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+}
+.atrium-area-dashboard .js-action.primary {
+  background: var(--interactive-accent);
+  border-color: transparent;
+  color: var(--text-on-accent);
+}
+.atrium-area-dashboard .js-action .js-icon { display: inline-flex; width: 15px; height: 15px; }
+
+.atrium .js-hero-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.atrium .js-help-btn {
+  width: 15px;
+  height: 15px;
+  margin-top: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(255,255,255,.9);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.atrium .js-help-btn:hover { background: transparent !important; color: var(--atrium-white); }
+.atrium .js-help-btn .js-icon,
+.atrium .js-help-btn svg { width: 15px; height: 15px; }
+.atrium.is-hero-dark .js-kicker { color: rgba(22, 26, 30, .78); }
+.atrium.is-hero-dark .js-hero h1,
+.atrium.is-hero-dark .js-date-day { color: var(--atrium-ink); }
+.atrium.is-hero-dark .js-date-meta { color: rgba(22, 26, 30, .72); }
+.atrium.is-hero-dark .js-help-btn { color: rgba(28, 33, 38, .88); background: transparent; }
+
+.modal.atrium-crop-modal { width: min(780px, calc(100vw - 32px)); }
+.modal-container:has(.atrium-dialog) .modal-bg {
+  animation: js-modal-backdrop-in 180ms ease both;
+}
+.modal.atrium-dialog {
+  animation: js-modal-panel-in 220ms cubic-bezier(.22, 1, .36, 1) both;
+  transform-origin: 50% 42%;
+}
+@keyframes js-modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes js-modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-container:has(.atrium-dialog) .modal-bg,
+  .modal.atrium-dialog { animation: none; }
+}
+.modal.atrium-dialog {
+  --js-modal-head: 28px;
+  --js-modal-inset: 16px;
+  --js-modal-inset-top: 12px;
+}
+/* Obsidian 1.15 close control is .modal-header-button (not .modal-close-button). */
+.modal.atrium-dialog .modal-header {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: var(--js-modal-head);
+  display: flex;
+  align-items: center;
+}
+.modal.atrium-dialog .modal-title {
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 calc(var(--js-modal-head) + 8px) 0 0;
+  min-height: var(--js-modal-head);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: var(--js-modal-head);
+  font-family: var(--font-interface);
+}
+.modal.atrium-dialog .modal-header-button,
+.modal.atrium-dialog .modal-close-button,
+.atrium-pick-shell .modal-header-button,
+.atrium-title-shell .modal-header-button,
+.atrium-attach-report-shell .modal-header-button,
+.atrium-confirm-shell .modal-header-button,
+.atrium-goal-edit-shell .modal-header-button,
+.atrium-goal-history-shell .modal-header-button {
+  top: var(--js-modal-inset-top) !important;
+  right: var(--js-modal-inset) !important;
+  inset-block-start: var(--js-modal-inset-top) !important;
+  inset-inline-end: var(--js-modal-inset) !important;
+  width: var(--js-modal-head) !important;
+  height: var(--js-modal-head) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  line-height: 1 !important;
+  font-size: 18px !important;
+}
+.atrium-crop-hint {
+  margin: 0 0 2px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: var(--font-interface);
+}
+.atrium-crop-stage {
+  position: relative;
+  margin: 14px auto 0;
+  overflow: hidden;
+  background: var(--background-secondary);
+  user-select: none;
+  touch-action: none;
+}
+.atrium-crop-stage img,
+.atrium-crop-stage video { display: block; pointer-events: none; width: 100%; height: 100%; object-fit: fill; }
+.atrium-crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1.5px solid var(--atrium-white);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, .48);
+  cursor: move;
+}
+.atrium-crop-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--atrium-white);
+  border: 1px solid rgba(0, 0, 0, .4);
+  border-radius: 2px;
+}
+.atrium-crop-handle.is-nw { top: -6px; left: -6px; cursor: nwse-resize; }
+.atrium-crop-handle.is-ne { top: -6px; right: -6px; cursor: nesw-resize; }
+.atrium-crop-handle.is-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+.atrium-crop-handle.is-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+.atrium-crop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.atrium .js-section-label {
+  /* 左右 0：横向边距统一由 .atrium 的 --atrium-page-gutter 给，
+   * 再留 18px 会比其它页面的同级标题内缩一截。 */
+  margin: 16px 0 0;
+  font-size: 16px !important; /* fixed: 在办 / 书架 */
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+/* Keep these labels off reading-view Ctrl+wheel (--font-text-size) */
+.markdown-preview-view .atrium .js-section-label,
+.markdown-preview-view .atrium .js-card-title {
+  font-size: 16px !important;
+}
+.atrium .js-status-portals,
+.atrium.layout-wide .js-status-portals,
+.atrium.layout-medium .js-status-portals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.atrium.layout-narrow .js-status-portals,
+.atrium.layout-compact .js-status-portals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.atrium .js-find-portals,
+.atrium.layout-wide .js-find-portals,
+.atrium.layout-medium .js-find-portals,
+.atrium.layout-narrow .js-find-portals,
+.atrium.layout-compact .js-find-portals {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+/* 「这一层」子文件夹：用 auto-fill，少卡时不拉成整行扁条 */
+.atrium .js-subfolder-portals,
+.atrium.layout-wide .js-subfolder-portals,
+.atrium.layout-medium .js-subfolder-portals,
+.atrium.layout-narrow .js-subfolder-portals,
+.atrium.layout-compact .js-subfolder-portals {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  justify-content: start;
+}
+.atrium .js-subfolder-portals .js-portal,
+.atrium.layout-wide .js-subfolder-portals .js-portal,
+.atrium.layout-medium .js-subfolder-portals .js-portal,
+.atrium.layout-narrow .js-subfolder-portals .js-portal,
+.atrium.layout-compact .js-subfolder-portals .js-portal {
+  min-height: 108px !important;
+  max-width: 200px;
+  width: 100% !important;
+}
+.atrium .js-find-portals .js-portal-stats {
+  font-size: 12px;
+}
+.atrium .js-find-portals .js-portal-stats span.is-total {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+.atrium.layout-narrow .js-find-portals .js-portal-stats,
+.atrium.layout-compact .js-find-portals .js-portal-stats {
+  font-size: 10.5px;
+}
+.atrium.layout-narrow .js-find-portals .js-portal-stats span.is-total,
+.atrium.layout-compact .js-find-portals .js-portal-stats span.is-total {
+  font-size: 11px;
+}
+.atrium .js-find-portals .js-portal,
+.atrium.layout-wide .js-find-portals .js-portal,
+.atrium.layout-medium .js-find-portals .js-portal,
+.atrium.layout-narrow .js-find-portals .js-portal,
+.atrium.layout-compact .js-find-portals .js-portal {
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+/* 书架入口卡 +「这一层」子文件夹：柔和局部墨晕 + 通透 */
+.atrium .js-find-portals .js-portal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden !important;
+  background:
+    radial-gradient(140% 120% at 18% 30%,
+      color-mix(in oklch, var(--interactive-accent) 26%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 10%, transparent) 42%,
+      transparent 72%),
+    radial-gradient(120% 100% at 86% 78%,
+      color-mix(in oklch, var(--interactive-accent) 14%, transparent) 0%,
+      transparent 68%),
+    linear-gradient(180deg,
+      color-mix(in oklch, white 22%, transparent) 0%,
+      color-mix(in oklch, white 12%, transparent) 100%) !important;
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 1px 2px rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(16px) saturate(1.05);
+  -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+.atrium .js-find-portals .js-portal > * {
+  position: relative;
+  z-index: 1;
+}
+.atrium .js-find-portals .js-portal:hover,
+.atrium .js-find-portals .js-portal:focus-visible {
+  background:
+    radial-gradient(140% 120% at 18% 30%,
+      color-mix(in oklch, var(--interactive-accent) 32%, transparent) 0%,
+      color-mix(in oklch, var(--interactive-accent) 14%, transparent) 44%,
+      transparent 74%),
+    radial-gradient(120% 100% at 86% 78%,
+      color-mix(in oklch, var(--interactive-accent) 18%, transparent) 0%,
+      transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in oklch, white 26%, transparent) 0%,
+      color-mix(in oklch, white 14%, transparent) 100%) !important;
+  border-color: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    0 3px 10px color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+}
+.atrium-map-view { padding: 8px 12px 28px; }
+.atrium-map-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.atrium-map-view .js-portal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  cursor: pointer;
+}
+.atrium-map-view .js-portal-icon { display: inline-flex; width: 28px; height: 28px; }
+.atrium-map-view .js-portal-title { margin-top: 8px; font-weight: 700; }
+.atrium-map-view .js-portal-stats { margin-top: 4px; color: var(--text-muted); font-size: 12px; }
+.atrium-area-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.atrium-pick-hint {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.88em;
+  line-height: 1.65;
+}
+.atrium-pick-empty {
+  width: 100%;
+  padding: 18px 12px;
+  color: var(--text-muted);
+  font-size: 0.9em;
+  text-align: center;
+}
+.atrium-pick-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  width: 100%;
+  max-width: none;
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  /* 留出卡片上浮与投影的空间，避免悬停动效被滚动容器裁切。 */
+  padding: 10px 8px 8px;
+  box-sizing: border-box;
+}
+.atrium-pick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 146px;
+  width: 146px;
+  min-width: 0;
+  min-height: 82px;
+  height: auto !important;
+  padding: 12px 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--background-modifier-border);
+  background: color-mix(in srgb, var(--background-primary) 94%, var(--background-secondary));
+  color: var(--text-normal);
+  font: inherit;
+  line-height: 1.35;
+  white-space: normal !important;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    border-color .18s ease,
+    background-color .18s ease,
+    transform .18s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow .18s ease,
+    color .18s ease;
+}
+.atrium-pick-item:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--background-modifier-border));
+  background: color-mix(in srgb, var(--interactive-accent) 14%, var(--background-primary));
+  color: color-mix(in srgb, var(--interactive-accent) 70%, var(--text-normal));
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 18px color-mix(in srgb, var(--interactive-accent) 18%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.atrium-pick-item:active {
+  transform: translateY(-1px) scale(0.97);
+  box-shadow:
+    0 3px 8px color-mix(in srgb, var(--interactive-accent) 14%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.atrium-pick-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+  color: var(--interactive-accent);
+  transition:
+    transform .18s cubic-bezier(0.2, 0, 0, 1),
+    background-color .18s ease,
+    border-color .18s ease,
+    box-shadow .18s ease;
+}
+.atrium-pick-item:hover .atrium-pick-item-icon {
+  transform: scale(1.08);
+  background: color-mix(in srgb, var(--interactive-accent) 22%, var(--background-primary));
+  border-color: color-mix(in srgb, var(--interactive-accent) 36%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+.atrium-pick-item-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.atrium-pick-item-title {
+  width: 100%;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.atrium-pick-item:hover .atrium-pick-item-title {
+  font-weight: 700;
+}
+.atrium-pick-item-desc {
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.modal.atrium-guide-shell { width: min(520px, calc(100vw - 48px)); }
+.atrium-guide-body { max-width: none; }
+.atrium-guide-modal h3 {
+  margin: 18px 0 8px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.02em;
+}
+.atrium-guide-modal h3:first-child { margin-top: 2px !important; }
+.atrium-guide-modal ul {
+  margin: 0 !important;
+  padding-left: 1.15em !important;
+}
+.atrium-guide-modal li {
+  margin: 0 0 8px !important;
+  line-height: 1.6;
+}
+.atrium-guide-modal li:last-child { margin-bottom: 0 !important; }
+.atrium-guide-modal p {
+  margin: 0 0 8px !important;
+  line-height: 1.6;
+}
+.atrium-guide-modal .atrium-modal-actions { margin-top: 18px; }
+
+.atrium .js-layer-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  /* 与 section-label 同理：横向边距已由容器 gutter 统一。 */
+  margin: 16px 0 0;
+}
+.atrium .js-layer-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+.atrium .js-layer-crumb {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  box-shadow: none;
+  padding: 2px 4px;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+.atrium button.js-layer-crumb:hover {
+  color: var(--atrium-white);
+  background: rgba(255, 255, 255, 0.14);
+}
+.atrium .js-layer-crumb.is-current {
+  color: var(--atrium-white);
+  font-weight: 700;
+  cursor: default;
+}
+.atrium .js-layer-sep {
+  color: rgba(255, 255, 255, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+.atrium.is-hero-dark .js-layer-crumb {
+  color: rgba(28, 33, 38, 0.72);
+  text-shadow: none;
+}
+.atrium.is-hero-dark button.js-layer-crumb:hover {
+  color: var(--atrium-ink);
+  background: rgba(28, 33, 38, 0.08);
+}
+.atrium.is-hero-dark .js-layer-crumb.is-current {
+  color: var(--atrium-ink);
+}
+.atrium.is-hero-dark .js-layer-sep {
+  color: rgba(28, 33, 38, 0.38);
+  text-shadow: none;
+}
+.atrium .js-layer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.atrium .js-layer .js-card.span-12 {
+  padding: 16px 18px !important;
+}
+.atrium .js-layer .js-card.span-12 .js-card-title {
+  font-size: calc(var(--font-text-size, 16px) * 0.95);
+  font-weight: 700;
+}
+.atrium .js-layer .js-list-row:has(.js-list-main) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  margin: 0 -4px;
+}
+.atrium .js-layer .js-list-main { min-width: 0; flex: 1 1 auto; }
+.atrium .js-layer .js-list-main .js-row-title {
+  font-size: calc(var(--font-text-size, 16px) * 0.875);
+  font-weight: 650;
+  line-height: 1.42;
+}
+.atrium .js-layer .js-list-main .js-row-meta,
+.atrium .js-layer .js-card.span-12 .js-empty {
+  margin-top: 2px;
+  font-size: calc(var(--font-text-size, 16px) * 0.72);
+  line-height: 1.42;
+}
+.atrium .js-layer .js-row-date {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: calc(var(--font-text-size, 16px) * 0.72);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.atrium .js-status-portals .js-portal,
+.atrium.layout-wide .js-status-portals .js-portal,
+.atrium.layout-medium .js-status-portals .js-portal,
+.atrium.layout-narrow .js-status-portals .js-portal,
+.atrium.layout-compact .js-status-portals .js-portal {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 0 !important;
+  padding: 14px 16px !important;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--background-primary) 94%, oklch(from var(--interactive-accent) 0.99 0.008 h)) 0%,
+    color-mix(in oklch, var(--background-primary) 82%, oklch(from var(--interactive-accent) 0.94 0.045 h)) 50%,
+    color-mix(in oklch, var(--background-secondary) 76%, oklch(from var(--interactive-accent) 0.90 0.012 h)) 100%
+  );
+}
+.atrium .js-status-portals .js-portal-icon { grid-column: auto; }
+.atrium .js-status-portals .js-portal-title,
+.atrium.layout-wide .js-status-portals .js-portal-title,
+.atrium.layout-medium .js-status-portals .js-portal-title,
+.atrium.layout-narrow .js-status-portals .js-portal-title,
+.atrium.layout-compact .js-status-portals .js-portal-title {
+  grid-column: auto;
+  align-self: center;
+  width: auto;
+  margin-top: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.atrium .js-status-portals .js-portal-stats,
+.atrium.layout-narrow .js-status-portals .js-portal-stats,
+.atrium.layout-compact .js-status-portals .js-portal-stats {
+  grid-column: auto;
+  align-self: center;
+  width: auto;
+  margin-top: 0;
+  justify-content: flex-end;
+}
+.atrium .js-status-portals .js-portal-stats .is-total {
+  color: var(--text-normal);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.atrium.layout-narrow .js-status-portals .js-portal,
+.atrium.layout-compact .js-status-portals .js-portal { padding: 12px !important; column-gap: 8px; }
+.atrium.layout-narrow .js-status-portals .js-portal-title,
+.atrium.layout-compact .js-status-portals .js-portal-title { font-size: 14px; }
+.atrium.layout-narrow .js-status-portals .js-portal-stats .is-total,
+.atrium.layout-compact .js-status-portals .js-portal-stats .is-total { font-size: 14px; }
+
+/* ===== 附件占用分布（工作台附件维护卡片）===== */
+.atrium .js-attach-usage { margin-top: 10px; }
+.atrium .js-usage-bar { display: flex; gap: 2px; height: 12px; }
+.atrium .js-usage-seg {
+  min-width: 3px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: filter .12s ease;
+}
+.atrium .js-usage-seg:hover { filter: brightness(1.15); }
+.atrium .js-usage-head {
+  margin-top: 7px;
+  color: var(--js-muted);
+  font-size: calc(var(--font-text-size, 16px) * 0.7);
+  line-height: 1.5;
+}
+.atrium .js-usage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-top: 6px;
+}
+.atrium .js-usage-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: calc(var(--font-text-size, 16px) * 0.68);
+  color: var(--js-muted);
+}
+.atrium .js-usage-item:hover { color: var(--text-normal); }
+.atrium .js-usage-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+}
+
+/* 占用分布弹窗：一行文件名 + 体积 */
+.atrium-attach-usage-modal .atrium-attach-list { max-height: 52vh; }
+.atrium-attach-usage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  color: var(--text-normal);
+}
+.atrium-attach-usage-row:hover { border-color: var(--interactive-accent); }
+.atrium-attach-usage-name { min-width: 0; flex: 1 1 auto; }
+.atrium-attach-usage-size {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 设置页（AtriumSettingTab）===== */
+/* .atrium-settings 是设置页内部的独立包裹层，不直接改 Obsidian 的 .vertical-tab-content
+   滚动容器；宽屏/最大化时只在这里限宽居中，原生设置容器自身的布局保持不动。 */
+.atrium-settings {
+  width: 100%;
+  max-width: 760px;
+  min-width: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding-bottom: 28px;
+  container-type: inline-size;
+  container-name: atrium-settings;
+}
+.atrium-settings .atrium-settings-heading {
+  font-size: 1.02em;
+  font-weight: 700;
+  margin: 28px 0 8px;
+  padding: 18px 2px 0;
+  border-top: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  letter-spacing: 0.01em;
+}
+.atrium-settings > .atrium-settings-heading:first-child {
+  margin-top: 4px;
+  padding-top: 0;
+  border-top: none;
+}
+.atrium-settings .atrium-settings-hint {
+  margin: 0 2px 12px;
+  font-size: 0.86em;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.atrium-settings .atrium-settings-empty {
+  color: var(--text-muted);
+  font-size: 0.86em;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: 10px;
+}
+.atrium-settings .setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
+}
+.atrium-settings .setting-item-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.atrium-settings .setting-item-name {
+  font-size: 0.96em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.atrium-settings .setting-item-description {
+  font-size: 0.83em;
+  line-height: 1.65;
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+.atrium-settings .setting-item-control {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: auto;
+  max-width: 68%;
+}
+.atrium-settings .setting-item-control input[type="text"] {
+  width: 180px;
+  width: clamp(120px, 32cqw, 180px);
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.9em;
+  box-sizing: border-box;
+}
+.atrium-settings .setting-item-control button {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.atrium-settings .setting-item-control button.atrium-icon-btn,
+.atrium-settings .setting-item-control button:has(svg) {
+  width: 34px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.atrium-settings .setting-item.is-disabled .setting-item-info { opacity: 0.55; }
+
+/* 在办入口卡片 */
+.atrium-settings .atrium-settings-card {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
+  margin: 0 0 10px;
+  overflow: hidden;
+}
+.atrium-settings .atrium-settings-card > .setting-item {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.atrium-settings .atrium-settings-card.is-active {
+  border-color: color-mix(in srgb, var(--interactive-accent) 34%, var(--background-modifier-border));
+}
+.atrium-settings .atrium-settings-subgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 12px 11px;
+  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+  background: color-mix(in srgb, var(--background-primary) 35%, transparent);
+}
+.atrium-settings .atrium-settings-subgrid .atrium-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.atrium-settings .atrium-settings-subgrid .atrium-field-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.atrium-settings .atrium-settings-subgrid .atrium-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+.atrium-settings .atrium-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.atrium-settings .atrium-field-label {
+  font-size: 0.78em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.atrium-settings .atrium-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: inherit;
+  font-size: 0.9em;
+  box-sizing: border-box;
+}
+.atrium-settings .atrium-input:focus {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+  outline: none;
+}
+.atrium-settings .atrium-settings-card.is-add {
+  padding: 10px 12px 12px;
+}
+.atrium-settings .atrium-settings-addrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.atrium-settings .atrium-settings-addrow .atrium-input { flex: 1 1 auto; min-width: 0; }
+.atrium-settings .atrium-settings-addrow button {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.atrium-settings .atrium-settings-footer {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+  font-size: 0.8em;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* 路径提示弹窗 */
+.atrium-path-modal .atrium-path-hint {
+  margin-top: 0;
+  color: var(--text-normal);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.atrium-path-modal .atrium-path-card {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--background-modifier-border);
+  background: color-mix(in srgb, var(--background-secondary) 60%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.atrium-path-card-step {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.atrium-path-card-path {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-normal);
+  line-height: 1.5;
+}
+.atrium-path-card-current {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* 新建类型：卡片头部放图标按钮（点击展开选择器），字段每行一行显示 */
+.atrium-settings .atrium-type-card {
+  position: relative;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
+  margin: 0 0 10px;
+  padding: 8px 12px 10px;
+}
+/* 在办入口卡片：图标按钮 + 显示名同一行，右上角排序/删除 */
+.atrium-settings .atrium-settings-card.atrium-entrance-card {
+  position: relative;
+  overflow: visible;
+  padding: 8px 10px 9px;
+  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
+}
+.atrium-settings .atrium-entrance-card .atrium-type-head {
+  margin-bottom: 0;
+}
+.atrium-settings .atrium-entrance-card .atrium-inline-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+}
+.atrium-settings .atrium-entrance-card .atrium-inline-label {
+  flex: 0 0 auto;
+  font-size: 0.8em;
+}
+.atrium-settings .atrium-entrance-card .atrium-input {
+  height: 32px;
+}
+.atrium-settings .atrium-entrance-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0 0 2px;
+  font-size: 0.78em;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.atrium-settings .atrium-entrance-count {
+  font-variant-numeric: tabular-nums;
+}
+.atrium-settings .atrium-status-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+}
+.atrium-settings .atrium-status-suggest-label {
+  font-size: 0.78em;
+  color: var(--text-muted);
+}
+.atrium-settings .atrium-status-chip {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-primary) !important;
+  color: var(--text-normal) !important;
+  font-size: 0.78em !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+}
+.atrium-settings .atrium-status-chip:hover {
+  border-color: color-mix(in srgb, var(--interactive-accent) 50%, var(--background-modifier-border)) !important;
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary)) !important;
+  color: color-mix(in srgb, var(--interactive-accent) 70%, var(--text-normal)) !important;
+}
+.atrium-settings .atrium-type-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.atrium-settings .atrium-type-head-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.atrium-settings .atrium-type-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+  border: 1px solid color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+  color: var(--interactive-accent);
+  box-shadow: none;
+  overflow: visible !important;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+.atrium-settings .atrium-type-icon-btn:hover,
+.atrium-settings .atrium-type-icon-btn[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--interactive-accent) 18%, var(--background-primary));
+  border-color: color-mix(in srgb, var(--interactive-accent) 34%, transparent);
+}
+.atrium-settings .atrium-type-icon-btn > svg {
+  width: 16px;
+  height: 16px;
+}
+.atrium-settings .atrium-type-icon-btn .atrium-type-icon-caret {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+}
+.atrium-settings .atrium-type-icon-btn .atrium-type-icon-caret svg {
+  width: 9px;
+  height: 9px;
+}
+.atrium-settings .atrium-icon-popover {
+  position: absolute;
+  top: 44px;
+  left: 10px;
+  z-index: 30;
+  width: min(238px, calc(100% - 20px));
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+.atrium-settings .atrium-icon-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.atrium-settings .atrium-icon-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.atrium-settings .atrium-icon-choice:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+.atrium-settings .atrium-icon-choice.is-selected {
+  background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--interactive-accent) 46%, var(--background-modifier-border));
+  color: var(--interactive-accent);
+}
+.atrium-settings .atrium-icon-choice svg {
+  width: 16px;
+  height: 16px;
+}
+.atrium-settings .atrium-type-title {
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-normal);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.atrium-settings .atrium-type-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.atrium-settings .atrium-type-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.atrium-settings .atrium-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.atrium-settings .atrium-inline-label {
+  flex: 0 0 66px;
+  font-size: 0.8em;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.atrium-settings .atrium-inline-field .atrium-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 32px;
+}
+.atrium-settings .atrium-icon-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  box-shadow: none;
+}
+.atrium-settings .atrium-icon-btn:hover {
+  background: var(--background-modifier-hover);
+  border-color: var(--background-modifier-border);
+  color: var(--text-normal);
+}
+.atrium-settings .atrium-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.atrium-settings .atrium-type-add {
+  margin-top: 2px;
+}
+.atrium-settings .atrium-type-add button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* 书架隐藏文件夹：紧凑双列网格，名称与开关同一行 */
+.atrium-settings .atrium-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.atrium-settings .atrium-folder-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--background-secondary) 58%, transparent);
+}
+.atrium-settings .atrium-folder-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.atrium-settings .atrium-folder-name {
+  min-width: 0;
+  font-size: 0.9em;
+  line-height: 1.45;
+  color: var(--text-normal);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atrium-settings .atrium-folder-badge {
+  flex: 0 0 auto;
+  font-size: 0.72em;
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.atrium-settings .atrium-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: var(--background-modifier-border-hover, rgba(128, 128, 128, 0.35)) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color .16s ease;
+}
+.atrium-settings .atrium-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: transform .16s ease;
+}
+.atrium-settings .atrium-switch.is-on {
+  background: var(--interactive-accent) !important;
+}
+.atrium-settings .atrium-switch.is-on::after {
+  transform: translateX(14px);
+}
+.atrium-settings .atrium-switch:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Obsidian 1.15 设置页容器支持 container query：按设置区实际宽度响应，而不是窗口宽度。
+ * 窄窗里仍保持「名称在左、控件在右」的单行结构，只收窄输入框，不再把控件挤到下一行。 */
+@container atrium-settings (max-width: 600px) {
+  .atrium-settings .setting-item {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+  }
+  .atrium-settings .setting-item-control {
+    width: auto;
+    max-width: 58%;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .atrium-settings .setting-item-control input[type="text"] {
+    width: clamp(104px, 30cqw, 170px);
+  }
+  .atrium-settings .atrium-type-card {
+    padding: 8px 10px 10px;
+  }
+}
+@container atrium-settings (max-width: 450px) {
+  .atrium-settings .atrium-folder-grid,
+  .atrium-settings .atrium-settings-subgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atrium-settings .atrium-inline-label {
+    flex-basis: 58px;
+  }
+}
+@media (max-width: 520px) {
+  .atrium-settings .atrium-icon-choice svg { width: 15px; height: 15px; }
+}
